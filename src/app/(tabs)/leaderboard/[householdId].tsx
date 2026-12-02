@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/context/auth-context';
 import { useLocalSearchParams } from 'expo-router';
+import { API_BASE_URL } from '../config/api';
 
 
 interface LeaderboardEntry {
@@ -42,7 +43,7 @@ export default function LeaderboardScreen() {
         setError(null);
 
         const response = await fetch(
-          `http://10.0.2.2:8080/leaderboard/${householdId}`,
+          `http://${API_BASE_URL}/leaderboard/${householdId}`,
           {
             method: 'GET',
             headers: {

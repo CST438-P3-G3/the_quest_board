@@ -1,8 +1,10 @@
 package com.example.service
 
 import com.example.repository.HouseholdMemberRepository
+import org.springframework.stereotype.Service
 import java.util.UUID
 
+@Service
 class HouseholdService (
     private val householdMemberRepository: HouseholdMemberRepository
 ){

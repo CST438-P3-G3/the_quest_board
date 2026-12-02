@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth-context';
+import { API_BASE_URL } from '../config/api';
 
 interface Household {
   id: string;
@@ -32,7 +33,7 @@ export default function HouseholdSelectionScreen() {
         setError(null);
 
         const response = await fetch(
-          'http://10.0.2.2:8080/households/my-households',
+          'http://${API_BASE_URL}/households/my-households',
           {
             method: 'GET',
             headers: {

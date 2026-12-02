@@ -11,7 +11,9 @@ import org.springframework.web.server.ResponseStatusException
 import org.springframework.security.access.AccessDeniedException
 import java.util.UUID
 import org.springframework.security.core.userdetails.UsernameNotFoundException
+import org.springframework.stereotype.Service
 
+@Service
 class LeaderboardService(
     private val householdMemberRepository: HouseholdMemberRepository,
     private val taskRepository: TaskRepository,
