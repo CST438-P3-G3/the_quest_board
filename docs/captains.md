@@ -9,7 +9,7 @@
 | 1 | `Michael Conley (@mike-dc-ca)` | `Bryson Ruck (@BrysonRuck)` | `v0.1.0` |
 | 2 | `Bryson Ruck (@BrysonRuck)` | `Carlos Solian (@Solian21)` | `v0.2.0` |
 | 3 | `Carlos Solian (@Solian21)` | `Eashwar Sridharan (@hypermarx)` | `v0.3.0` |
-| 4 | `Eashwar Sridharan (@hypermarx)` | `Michael Conley (@mike-dc-ca)` | `v1.0.0` |
+| 4 | `Eashwar Sridharan (@hypermarx)` | `Bryson (@BrysonRuck)` | `v1.0.0` |
 
 ## Swaps
 
