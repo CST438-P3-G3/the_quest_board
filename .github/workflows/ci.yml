@@ -2,17 +2,44 @@ name: CI
 
 on:
   pull_request:
-    branches: ["**"]
+    branches:
+      - main
   push:
-    branches: [main]
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build-and-test:
-    name: Build and test
+  frontend:
+    name: Frontend checks
     runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Expo lint
+        run: npx expo lint
+
+      - name: Type-check frontend
+        run: npx tsc --noEmit
+
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,23 +51,20 @@ jobs:
           java-version: "25"
           cache: gradle
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
       - name: Run backend tests
         working-directory: api
         run: bash ./gradlew test --no-daemon
 
-      - name: Install frontend dependencies
-        run: npm ci
+  docker:
+    name: Build API Docker image
+    runs-on: ubuntu-latest
+    needs:
+      - frontend
+      - backend
 
-      - name: Type-check frontend
-        run: npx tsc --noEmit
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-
-  #need backend api working first for this to run     
-  #   - name: Build Docker image
-  #     run: docker build --tag the-quest-board:${{ github.sha }} .
+      - name: Build API image
+        run: docker build --tag quest-board-api:${{ github.sha }} ./api
