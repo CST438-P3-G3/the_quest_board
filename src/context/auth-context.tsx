@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
+import { clearAccessToken, getAccessToken, setAccessToken as storeAccessToken } from '@/api'
 
 // Stores the signed in user's public account information
 export type AuthUser = {
@@ -17,7 +18,6 @@ type AuthContextValue = {
   signOut: () => Promise<void>
 }
 
-const ACCESS_TOKEN_KEY = 'quest_board_access_token'
 const USER_KEY = 'quest_board_user'
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function restoreSession() {
       try {
-        const savedToken = await readValue(ACCESS_TOKEN_KEY)
+        const savedToken = await getAccessToken()
         const savedUser = await readValue(USER_KEY)
 
         setAccessToken(savedToken)
@@ -76,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Saves the token and user after successful sign in
   async function signIn(nextToken: string, nextUser: AuthUser) {
-    await saveValue(ACCESS_TOKEN_KEY, nextToken)
+    await storeAccessToken(nextToken)
     await saveValue(USER_KEY, JSON.stringify(nextUser))
 
     setAccessToken(nextToken)
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Clears the token and user after sign out or account deletion
   async function signOut() {
-    await deleteValue(ACCESS_TOKEN_KEY)
+    await clearAccessToken()
     await deleteValue(USER_KEY)
 
     setAccessToken(null)
