@@ -33,7 +33,7 @@ export default function HouseholdSelectionScreen() {
         setError(null);
 
         const response = await fetch(
-          'http://${API_BASE_URL}/households/my-households',
+          `http://${API_BASE_URL}/households/my-households`,
           {
             method: 'GET',
             headers: {
