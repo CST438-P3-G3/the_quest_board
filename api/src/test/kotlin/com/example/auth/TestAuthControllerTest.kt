@@ -1,11 +1,20 @@
 package com.example.auth
 
+import com.example.auth.repository.AppUserRepository
+import com.example.model.AppUser
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
+import java.util.UUID
 
 class TestAuthControllerTest {
 
+    @Autowired
+    private lateinit var userRepository: AppUserRepository
+
+    @Autowired
+    private lateinit var jwtTokenService: JwtTokenService
     private val contextRunner = ApplicationContextRunner()
         .withUserConfiguration(TestAuthController::class.java)
 

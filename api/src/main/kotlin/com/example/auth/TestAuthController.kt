@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
+/**
+ * Provides authentication tokens for Playwright E2E tests.
+ * Only available when the e2e profile is active.
+ */
 @RestController
 @Profile("e2e")
 @RequestMapping("/test")
@@ -18,7 +22,7 @@ class TestAuthController(
 ) {
 
     @PostMapping("/token")
-    fun tokenFor( //Seeded by e2e sql script
+    fun tokenFor(
         @RequestParam email: String
     ): SignInResponse {
 
