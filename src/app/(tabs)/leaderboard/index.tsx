@@ -22,7 +22,7 @@ export default function HouseholdSelectionScreen() {
   const { accessToken, isLoading: authLoading } = useAuth();
 
   const [households, setHouseholds] = useState<Household[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Fetch households the user is in, so they can select one and view the leaderboard for it.
@@ -59,12 +59,10 @@ export default function HouseholdSelectionScreen() {
       }
     };
 
-    if (accessToken) {
+    if (!authLoading && accessToken) {
       fetchHouseholds();
-    } else {
-      setLoading(false);
     }
-    }, [accessToken]);
+    }, [accessToken, authLoading]);
 
   // Navigate to leaderboard with selected household ID
   const householdSelection = (household: Household) => {
@@ -76,7 +74,7 @@ export default function HouseholdSelectionScreen() {
     });
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <SafeAreaView style={styles.screen}>
         <ActivityIndicator size="large" color="#2563eb" />
@@ -126,7 +124,7 @@ export default function HouseholdSelectionScreen() {
           )}
           ListEmptyComponent={
             <Text style={styles.emptyText}>
-              You don't belong to any households yet. Try joining one!
+              You do not belong to any households yet. Try joining one!
             </Text>
           }
         />
