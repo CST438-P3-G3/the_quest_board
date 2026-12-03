@@ -35,6 +35,7 @@ class SecurityConfig {
                 authorize("/health", permitAll)
                 // Allows user to start GitHub sign in before they have the app token
                 authorize("/auth/github", permitAll)
+                authorize("/auth/google", permitAll)
 
                 // Requires authentication for all other routes
                 authorize(anyRequest, authenticated)
