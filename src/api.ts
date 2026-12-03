@@ -3,7 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 
 let accessToken: string | null = null;
 let accessTokenLoaded = false;
-const ACCESS_TOKEN_KEY = 'quest-board-access-token';
+const ACCESS_TOKEN_KEY = 'quest_board_access_token';
 
 export type Organization = {
   id: string;
@@ -24,21 +24,25 @@ function apiBaseUrl() {
 export async function setAccessToken(token: string) {
   accessToken = token;
   accessTokenLoaded = true;
-  if (Platform.OS !== 'web') await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
+  if (Platform.OS === 'web') window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+  else await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
 }
 
-async function getAccessToken() {
+export async function getAccessToken() {
   if (!accessTokenLoaded) {
-    accessToken = Platform.OS === 'web' ? null : await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+    accessToken = Platform.OS === 'web'
+      ? window.localStorage.getItem(ACCESS_TOKEN_KEY)
+      : await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
     accessTokenLoaded = true;
   }
   return accessToken;
 }
 
-async function clearAccessToken() {
+export async function clearAccessToken() {
   accessToken = null;
   accessTokenLoaded = true;
-  if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+  if (Platform.OS === 'web') window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  else await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
