@@ -8,10 +8,13 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.core.env.Environment
 
 
 @Configuration
-class SecurityConfig {
+class SecurityConfig (
+    private val environment: Environment
+){
 
     // Registering the rules Spring Security applies to incoming HTTP requests
     @Bean
@@ -36,6 +39,10 @@ class SecurityConfig {
                 // Allows user to start GitHub sign in before they have the app token
                 authorize("/auth/github", permitAll)
                 authorize("/auth/google", permitAll)
+                //Authorize test tokens only when e2e testing profile is active
+                if (environment.activeProfiles.contains("e2e")) {
+                    authorize("/test/token", permitAll)
+                }
 
                 // Requires authentication for all other routes
                 authorize(anyRequest, authenticated)
