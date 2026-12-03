@@ -2,22 +2,24 @@ package com.example.auth
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.context.ApplicationContext
+import org.springframework.boot.test.context.runner.ApplicationContextRunner
 
-@SpringBootTest
-class TestAuthControllerTest @Autowired constructor(
-    private val context: ApplicationContext
-) {
-    //Verifies the test auth controller is nonexistent if e2e profile is inactive.
+class TestAuthControllerTest {
+
+    private val contextRunner = ApplicationContextRunner()
+        .withUserConfiguration(TestAuthController::class.java)
+
+    // Verifies that TestAuthController is not registered when the "e2e" profile is inactive.
+    // Uses a lightweight application context
     @Test
     fun `test auth controller does not exist without e2e profile`() {
-        assertThat(context.environment.activeProfiles)
-            .doesNotContain("e2e")
+        contextRunner.run { context ->
+            assertThat(context.environment.activeProfiles)
+                .doesNotContain("e2e")
 
-        assertThat(
-            context.getBeansOfType(TestAuthController::class.java)
-        ).isEmpty()
+            assertThat(
+                context.getBeansOfType(TestAuthController::class.java)
+            ).isEmpty()
+        }
     }
 }
