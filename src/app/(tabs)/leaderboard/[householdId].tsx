@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
 import { useAuth } from '@/context/auth-context';
-import { useLocalSearchParams } from 'expo-router';
 import { API_BASE_URL } from '../../../config/api';
 
 
@@ -24,6 +28,8 @@ interface LeaderboardResponse {
 }
 
 export default function LeaderboardScreen() {
+  const router = useRouter();
+
   const { accessToken, isLoading: authLoading } = useAuth();
 
   // Retrieve the household ID from the URL
@@ -43,7 +49,7 @@ export default function LeaderboardScreen() {
         setError(null);
 
         const response = await fetch(
-          `http://${API_BASE_URL}/leaderboard/${householdId}`,
+          `${API_BASE_URL}/leaderboard/${householdId}`,
           {
             method: 'GET',
             headers: {
@@ -122,6 +128,12 @@ export default function LeaderboardScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
+    <Pressable
+      onPress={() => router.back()}
+      style={styles.backButton}
+    >
+      <Text style={styles.backButtonText}>← Back</Text>
+    </Pressable>
       <FlatList
         data={remainingMembers}
         keyExtractor={(item) => item.userId}
@@ -337,5 +349,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
     color: '#64748b',
+  },
+  backButton: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
+
+  backButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#2563eb',
   },
 });
