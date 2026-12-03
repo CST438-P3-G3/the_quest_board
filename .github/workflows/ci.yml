@@ -30,6 +30,18 @@ jobs:
           node-version: "22"
           cache: npm
 
+      - name: Debug LeaderboardService imports
+        working-directory: api
+        run: |
+          echo "=== Commit ==="
+          git rev-parse HEAD
+          
+          echo "=== LeaderboardService.kt ==="
+          nl -ba src/main/kotlin/com/example/service/LeaderboardService.kt
+          
+          echo "=== Service imports ==="
+          grep -n "import .*Service" src/main/kotlin/com/example/service/LeaderboardService.kt
+
       - name: Run backend tests
         working-directory: api
         run: bash ./gradlew test --no-daemon
