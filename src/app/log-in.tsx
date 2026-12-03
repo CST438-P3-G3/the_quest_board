@@ -103,7 +103,6 @@ export default function SignInScreen() {
 
       // Read the successful response from the API
       const result = (await response.json()) as SignInApiResponse;
-
       // Save the JWT and user information for the rest of the app
       await signIn(result.accessToken, result.user)
 
