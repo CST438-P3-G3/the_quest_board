@@ -1,25 +1,18 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { createApiRequester } from './api-requester.mjs';
 
 let accessToken: string | null = null;
 let accessTokenLoaded = false;
 const ACCESS_TOKEN_KEY = 'quest_board_access_token';
 
+/** Organization returned by the authenticated organization API. */
 export type Organization = {
   id: string;
   name: string;
   description: string;
   role: string;
   createdAt: string;
-};
-
-export type OrganizationTask = {
-  id: string;
-  organizationId: string;
-  organizationName: string;
-  title: string;
-  createdAt: string;
-  completed: boolean;
 };
 
 function apiBaseUrl() {
@@ -30,6 +23,7 @@ function apiBaseUrl() {
   return value.replace(/\/$/, '');
 }
 
+/** Persists the API access token for the current platform. */
 export async function setAccessToken(token: string) {
   accessToken = token;
   accessTokenLoaded = true;
@@ -37,7 +31,8 @@ export async function setAccessToken(token: string) {
   else await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
 }
 
-async function getAccessToken() {
+/** Reads the API access token, restoring it from platform storage when needed. */
+export async function getAccessToken() {
   if (!accessTokenLoaded) {
     accessToken = Platform.OS === 'web'
       ? window.localStorage.getItem(ACCESS_TOKEN_KEY)
@@ -47,75 +42,77 @@ async function getAccessToken() {
   return accessToken;
 }
 
-async function clearAccessToken() {
+/** Clears the in-memory and persisted API access token. */
+export async function clearAccessToken() {
   accessToken = null;
   accessTokenLoaded = true;
   if (Platform.OS === 'web') window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   else await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = await getAccessToken();
-  if (!token) throw new Error('Please sign in again to continue.');
-  const response = await fetch(`${apiBaseUrl()}${path}`, {
-    ...init,
-    headers: {
-      Accept: 'application/json, application/problem+json',
-      Authorization: `Bearer ${token}`,
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init.headers,
-    },
-  });
-  if (response.status === 401) {
-    await clearAccessToken();
-    throw new Error('Your session expired. Please sign in again.');
-  }
-  if (!response.ok) {
-    const problem = await response.json().catch(() => null) as { detail?: string; title?: string } | null;
-    throw new Error(problem?.detail ?? problem?.title ?? `Request failed (${response.status}).`);
-  }
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+const request = createApiRequester({
+  getAccessToken,
+  clearAccessToken,
+  getApiBaseUrl: apiBaseUrl,
+});
+
+/** Gets the organizations associated with the signed-in user. */
+export function getOrganizations() { return request<Organization[]>('/households'); }
+
+/** Creates an organization for the signed-in user. */
+export function createOrganization(values: { name: string; description: string }) {
+  return request<Organization>('/households', { method: 'POST', body: JSON.stringify(values) });
 }
+/** Organization task shown in the member's task list. */
+export type OrganizationTask = {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  title: string;
+  createdAt: string;
+  completed: boolean;
+};
 
-export function getOrganizations() { return request<Organization[]>('/organizations'); }
+/** Gets tasks from all groups the signed-in user belongs to. */
+export function getMyTasks() { return request<OrganizationTask[]>('/households/tasks'); }
 
-export function getMyTasks() { return request<OrganizationTask[]>('/organizations/tasks'); }
-
+/** Gets the tasks for a group the signed-in user belongs to. */
 export function getOrganizationTasks(id: string) {
-  return request<OrganizationTask[]>(`/organizations/${id}/tasks`);
+  return request<OrganizationTask[]>('/households/' + id + '/tasks');
 }
 
+/** Creates a task in a group. */
 export function createOrganizationTask(id: string, title: string) {
-  return request<OrganizationTask>(`/organizations/${id}/tasks`, {
+  return request<OrganizationTask>('/households/' + id + '/tasks', {
     method: 'POST', body: JSON.stringify({ title }),
   });
 }
 
-export function deleteOrganizationTask(organizationId: string, taskId: string) {
-  return request<void>(`/organizations/${organizationId}/tasks/${taskId}`, { method: 'DELETE' });
+/** Deletes a task from a group. */
+export function deleteOrganizationTask(groupId: string, taskId: string) {
+  return request<void>('/households/' + groupId + '/tasks/' + taskId, { method: 'DELETE' });
 }
 
-export function updateOrganization(id: string, values: { name: string; description: string }) {
-  return request<Organization>(`/organizations/${id}`, {
-    method: 'PUT', body: JSON.stringify(values),
-  });
-}
-
+/** Updates a task's completion state for the signed-in user. */
 export function setTaskCompletion(id: string, completed: boolean) {
-  return request<void>(`/organizations/tasks/${id}/completion`, {
+  return request<void>('/households/tasks/' + id + '/completion', {
     method: 'PUT', body: JSON.stringify({ completed }),
   });
 }
 
+/** Updates a group's name and description. */
+export function updateOrganization(id: string, values: { name: string; description: string }) {
+  return request<Organization>('/households/' + id, {
+    method: 'PUT', body: JSON.stringify(values),
+  });
+}
+
+/** Deletes a group owned by the signed-in user. */
 export function deleteOrganization(id: string) {
-  return request<void>(`/organizations/${id}`, { method: 'DELETE' });
+  return request<void>('/households/' + id, { method: 'DELETE' });
 }
 
+/** Leaves a group as a member. */
 export function leaveOrganization(id: string) {
-  return request<void>(`/organizations/${id}/membership/me`, { method: 'DELETE' });
-}
-
-export function createOrganization(values: { name: string; description: string }) {
-  return request<Organization>('/organizations', { method: 'POST', body: JSON.stringify(values) });
+  return request<void>('/households/' + id + '/membership/me', { method: 'DELETE' });
 }
