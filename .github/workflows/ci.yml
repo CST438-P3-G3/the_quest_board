@@ -40,6 +40,27 @@ jobs:
     name: Backend tests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: quest_board_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d quest_board_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      E2E_DB_URL: jdbc:postgresql://localhost:5432/quest_board_test
+      E2E_DB_USERNAME: postgres
+      E2E_DB_PASSWORD: postgres
+      JWT_SECRET_BASE64: ${{ secrets.JWT_SECRET_BASE64 }}
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

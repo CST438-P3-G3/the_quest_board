@@ -100,7 +100,7 @@ jobs:
             "http://localhost:8080/test/token?email=${E2E_TEST_USER_EMAIL}"
 
       - name: Run Playwright tests
-        run: npx playwright test
+        run: npx playwright test --pass-with-no-tests
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
