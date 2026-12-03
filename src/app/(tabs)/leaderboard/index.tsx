@@ -27,44 +27,51 @@ export default function HouseholdSelectionScreen() {
 
   // Fetch households the user is in, so they can select one and view the leaderboard for it.
   useEffect(() => {
-    const fetchHouseholds = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+     const fetchHouseholds = async () => {
+       try {
+         setLoading(true);
+         setError(null);
 
-        const response = await fetch(
-          `${API_BASE_URL}/households/my-households`,
-          {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              'Content-Type': 'application/json',
-            },
-          }
-        );
+         // Use mock households for UI testing
+         if (USE_MOCK_DATA) {
+           setHouseholds(mockHouseholds);
+           return;
+         }
 
-        if (!response.ok) {
-          throw new Error(`Request failed: ${response.status}`);
-        }
+         const response = await fetch(
+           `${API_BASE_URL}/households/my-households`,
+           {
+             method: 'GET',
+             headers: {
+               Authorization: `Bearer ${accessToken}`,
+               'Content-Type': 'application/json',
+             },
+           }
+         );
 
-        const data: Household[] = await response.json();
+         if (!response.ok) {
+           throw new Error(`Request failed: ${response.status}`);
+         }
 
-        setHouseholds(data);
+         const data: Household[] = await response.json();
+         setHouseholds(data);
 
-      } catch (err) {
-        console.error('Error fetching households:', err);
-        setError('Failed to load your households.');
-      } finally {
-        setLoading(false);
-      }
-    };
+       } catch (err) {
+         console.error('Error fetching households:', err);
+         setError('Failed to load your households.');
+       } finally {
+         setLoading(false);
+       }
+     };
 
-    if (accessToken) {
-      fetchHouseholds();
-    } else {
-      setLoading(false);
-    }
-    }, [accessToken]);
+     if (USE_MOCK_DATA) {
+       fetchHouseholds();
+     } else if (accessToken) {
+       fetchHouseholds();
+     } else if (!authLoading) {
+       setLoading(false);
+     }
+   }, [accessToken, authLoading]);
 
   // Navigate to leaderboard with selected household ID
   const householdSelection = (household: Household) => {

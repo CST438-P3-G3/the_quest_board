@@ -13,28 +13,15 @@ export default defineConfig({
 
   reporter: 'html',
 
-  //Tests web version
   use: {
     baseURL: 'http://localhost:8081',
     trace: 'on-first-retry',
+    ...devices['Desktop Chrome'],
   },
 
   projects: [
     {
-      name: 'setup',
-      testMatch: /auth\.setup\.ts/,
-      use: {
-        ...devices['Desktop Chrome'],
-      },
-    },
-    {
       name: 'chromium',
-      testIgnore: /auth\.setup\.ts/,
-      dependencies: ['setup'],
-      use: {
-        ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/user.json',
-      },
     },
   ],
 
