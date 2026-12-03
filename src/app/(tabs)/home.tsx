@@ -1,82 +1,68 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
+import { getMyTasks, getOrganizations, setTaskCompletion, type Organization, type OrganizationTask } from '@/api';
 
 export default function TasksScreen() {
-  const [tasks, setTasks] = useState<string[]>([]);
-  const [isAddingTask, setIsAddingTask] = useState(false);
-  const [newTask, setNewTask] = useState('');
+  const [tasks, setTasks] = useState<OrganizationTask[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
 
+  const loadTasks = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [orgList, taskList] = await Promise.all([getOrganizations(), getMyTasks()]);
+      setOrganizations(orgList); setTasks(taskList);
+    }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load tasks.'); }
+    finally { setLoading(false); }
+  }, []);
 
-  function addTask() {
-    const task = newTask.trim();
-    if (!task) return;
+  useFocusEffect(useCallback(() => { void loadTasks(); }, [loadTasks]));
 
-    setTasks((currentTasks) => [...currentTasks, task]);
-    setNewTask('');
-    setIsAddingTask(false);
+  const groupedTasks = organizations.map((org) => ({
+    id: org.id,
+    name: org.name,
+    tasks: tasks.filter((task) => task.organizationId === org.id),
+  }));
+
+  async function toggleTask(task: OrganizationTask) {
+    const completed = !task.completed;
+    setTasks((current) => current.map((item) => item.id === task.id ? { ...item, completed } : item));
+    setPendingTaskId(task.id); setError('');
+    try { await setTaskCompletion(task.id, completed); }
+    catch (cause) {
+      setTasks((current) => current.map((item) => item.id === task.id ? { ...item, completed: task.completed } : item));
+      setError(cause instanceof Error ? cause.message : 'Could not update this task.');
+    } finally { setPendingTaskId(null); }
   }
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Tasks</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setIsAddingTask(true)}
-          style={({ pressed }) => [styles.addButton, pressed && styles.buttonPressed]}>
-          <Text style={styles.addButtonText}>+ Add task</Text>
-        </Pressable>
-
-        {isAddingTask && (
-          <View style={styles.form}>
-            <TextInput
-              accessibilityLabel="Task name"
-              autoFocus
-              onChangeText={setNewTask}
-              onSubmitEditing={addTask}
-              placeholder="What needs to be done?"
-              placeholderTextColor="#64748b"
-              returnKeyType="done"
-              style={styles.input}
-              value={newTask}
-            />
-            <View style={styles.formActions}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  setIsAddingTask(false);
-                  setNewTask('');
-                }}
-                style={[styles.actionButton, styles.cancelButton]}>
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+      <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void loadTasks()} />}>
+        <Text style={styles.title}>Home</Text>
+        {loading && tasks.length === 0 ? <ActivityIndicator color="#2563eb" /> : null}
+        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {!loading && !error && organizations.length === 0 ? <View style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>No tasks yet</Text>
+          <Text style={styles.emptyText}>Join or create an organization to see its tasks here.</Text>
+        </View> : null}
+        <View style={styles.organizationList}>{groupedTasks.map((group) => <View key={group.id} style={styles.organizationCard}>
+          <View style={styles.organizationHeader}><Text style={styles.organizationTitle}>{group.name}</Text></View>
+          <View style={styles.taskList}>{group.tasks.map((task, index) => <View key={task.id}>
+            <View style={[styles.taskRow, index < group.tasks.length - 1 && styles.taskDivider]}>
+              <Pressable accessibilityRole="checkbox" accessibilityLabel={`${task.completed ? 'Mark' : 'Complete'} ${task.title}`} accessibilityState={{ checked: task.completed, disabled: pendingTaskId === task.id }} disabled={pendingTaskId === task.id} onPress={() => void toggleTask(task)} style={styles.checkTarget}>
+                <View style={[styles.checkCircle, task.completed && styles.checkedCircle]}>{task.completed ? <Text style={styles.checkMark}>✓</Text> : null}</View>
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                disabled={!newTask.trim()}
-                onPress={addTask}
-                style={({ pressed }) => [
-                  styles.actionButton,
-                  styles.saveButton,
-                  !newTask.trim() && styles.disabledButton,
-                  pressed && newTask.trim() && styles.buttonPressed,
-                ]}>
-                <Text style={styles.saveButtonText}>Add</Text>
-              </Pressable>
+              <Text style={[styles.taskText, task.completed && styles.completedTask]}>{task.title}</Text>
             </View>
-          </View>
-        )}
-
-        {tasks.length > 0 && (
-          <View style={styles.taskList}>
-            {tasks.map((task, index) => (
-              <View key={`${task}-${index}`} style={styles.taskRow}>
-                <Text style={styles.taskText}>{task}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
+          </View>)}</View>
+        </View>)}</View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -86,86 +72,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f8fafc',
   },
-  content: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    padding: 24,
-    gap: 20,
-  },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', padding: 24, gap: 16 },
   title: {
     color: '#0f172a',
     fontSize: 32,
     fontWeight: '700',
   },
-  addButton: {
-    alignSelf: 'flex-start',
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-  },
-  addButtonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  buttonPressed: {
-    opacity: 0.8,
-  },
-  form: {
-    gap: 12,
-  },
-  input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
-    borderRadius: 10,
-    backgroundColor: '#ffffff',
-    color: '#0f172a',
-    fontSize: 16,
-    paddingHorizontal: 14,
-  },
-  formActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-  },
-  actionButton: {
-    minHeight: 42,
-    justifyContent: 'center',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-  },
-  cancelButton: {
-    backgroundColor: '#e2e8f0',
-  },
-  cancelButtonText: {
-    color: '#334155',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  saveButton: {
-    backgroundColor: '#2563eb',
-  },
-  saveButtonText: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  disabledButton: {
-    opacity: 0.45,
-  },
-  taskList: {
-    gap: 10,
-  },
-  taskRow: {
-    borderRadius: 10,
-    backgroundColor: '#ffffff',
-    padding: 16,
-  },
-  taskText: {
-    color: '#0f172a',
-    fontSize: 16,
-  },
+  organizationList: { gap: 12 },
+  organizationCard: { gap: 8, borderRadius: 14, backgroundColor: '#fff', padding: 18, borderWidth: 1, borderColor: '#e2e8f0' },
+  organizationHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 8 },
+  organizationTitle: { flex: 1, color: '#0f172a', fontSize: 18, fontWeight: '700' },
+  taskList: { gap: 0 },
+  taskRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42 },
+  taskDivider: { borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
+  checkTarget: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
+  checkCircle: { width: 17, height: 17, borderWidth: 1.5, borderColor: '#0f172a', borderRadius: 99, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  checkedCircle: { backgroundColor: '#2563eb', borderColor: '#1d4ed8' },
+  checkMark: { color: '#fff', fontSize: 12, lineHeight: 14, fontWeight: '700' },
+  taskText: { flex: 1, color: '#0f172a', fontSize: 16 },
+  completedTask: { textDecorationLine: 'line-through', color: '#475569' },
+  emptyCard: { alignItems: 'center', gap: 8, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: '#e2e8f0', padding: 26 },
+  emptyTitle: { color: '#0f172a', fontSize: 18, fontWeight: '700' },
+  emptyText: { color: '#64748b', textAlign: 'center' },
+  error: { color: '#b91c1c', backgroundColor: '#fef2f2', borderRadius: 10, padding: 12 },
 });
