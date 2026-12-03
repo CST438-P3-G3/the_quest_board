@@ -1,4 +1,4 @@
-REATE TABLE task (
+CREATE TABLE task (
     id UUID PRIMARY KEY,
     household_id UUID NOT NULL,
     created_by_user_id UUID NOT NULL,
