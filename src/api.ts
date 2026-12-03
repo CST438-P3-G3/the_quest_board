@@ -1,10 +1,12 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { createApiRequester } from './api-requester.mjs';
 
 let accessToken: string | null = null;
 let accessTokenLoaded = false;
 const ACCESS_TOKEN_KEY = 'quest_board_access_token';
 
+/** Organization returned by the authenticated organization API. */
 export type Organization = {
   id: string;
   name: string;
@@ -21,6 +23,7 @@ function apiBaseUrl() {
   return value.replace(/\/$/, '');
 }
 
+/** Persists the API access token for the current platform. */
 export async function setAccessToken(token: string) {
   accessToken = token;
   accessTokenLoaded = true;
@@ -28,6 +31,7 @@ export async function setAccessToken(token: string) {
   else await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
 }
 
+/** Reads the API access token, restoring it from platform storage when needed. */
 export async function getAccessToken() {
   if (!accessTokenLoaded) {
     accessToken = Platform.OS === 'web'
@@ -38,6 +42,7 @@ export async function getAccessToken() {
   return accessToken;
 }
 
+/** Clears the in-memory and persisted API access token. */
 export async function clearAccessToken() {
   accessToken = null;
   accessTokenLoaded = true;
@@ -45,31 +50,16 @@ export async function clearAccessToken() {
   else await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = await getAccessToken();
-  if (!token) throw new Error('Please sign in again to continue.');
-  const response = await fetch(`${apiBaseUrl()}${path}`, {
-    ...init,
-    headers: {
-      Accept: 'application/json, application/problem+json',
-      Authorization: `Bearer ${token}`,
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init.headers,
-    },
-  });
-  if (response.status === 401) {
-    await clearAccessToken();
-    throw new Error('Your session expired. Please sign in again.');
-  }
-  if (!response.ok) {
-    const problem = await response.json().catch(() => null) as { detail?: string; title?: string } | null;
-    throw new Error(problem?.detail ?? problem?.title ?? `Request failed (${response.status}).`);
-  }
-  return response.json() as Promise<T>;
-}
+const request = createApiRequester({
+  getAccessToken,
+  clearAccessToken,
+  getApiBaseUrl: apiBaseUrl,
+});
 
+/** Gets the organizations associated with the signed-in user. */
 export function getOrganizations() { return request<Organization[]>('/organizations'); }
 
+/** Creates an organization for the signed-in user. */
 export function createOrganization(values: { name: string; description: string }) {
   return request<Organization>('/organizations', { method: 'POST', body: JSON.stringify(values) });
 }
