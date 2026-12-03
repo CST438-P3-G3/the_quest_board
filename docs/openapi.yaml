@@ -212,9 +212,9 @@ paths:
       description: >-
         The user can view the list of their households and select one to navigate to the leaderboard for said household.
     tags:
-      -Households
-    Security:
-      -bearerAuth: []
+      - Households
+    security:
+      - bearerAuth: []
     responses:
       '200':
         description: Successfully retrieved households user is a member of
