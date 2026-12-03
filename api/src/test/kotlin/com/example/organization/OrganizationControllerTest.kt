@@ -106,7 +106,7 @@ class OrganizationControllerTest {
     @Test
     fun `invalid organization input returns Problem Details`() {
         val userId = UUID.randomUUID()
-        `when`(organizationService.createForUser(userId, CreateOrganizationRequest("", ""))).thenThrow(
+        `when`(organizationService.createForUser(userId, CreateOrganizationRequest("   ", ""))).thenThrow(
             ResponseStatusException(HttpStatus.BAD_REQUEST, "Organization name is required.")
         )
 
@@ -114,7 +114,7 @@ class OrganizationControllerTest {
             post("/organizations")
                 .with(jwtAuthentication(userId))
                 .contentType("application/json")
-                .content("""{"name":"   "}""")
+                .content("""{"name":"   ","description":""}""")
         )
             .andExpect(status().isBadRequest)
             .andExpect(content().contentType("application/problem+json"))
