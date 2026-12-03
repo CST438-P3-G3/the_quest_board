@@ -15,6 +15,11 @@ import {
   type GitHubAuthorization,
 } from '@/components/github-sign-in-button';
 
+import {
+  GoogleSignInButton,
+  type GoogleAuthorization,
+} from '@/components/google-sign-in-button'
+
 type SignInApiResponse = {
   accessToken: string;
   tokenType: string;
@@ -111,6 +116,89 @@ export default function SignInScreen() {
       );
     }
   }
+// Sends Google authorization details to the hosted API
+async function handleGoogleAuthorization(
+  authorization: GoogleAuthorization
+) {
+  setMessage('')
+
+    // Makes sure Google returned the values needed by the API
+    const hasNativeCode = Boolean(authorization.serverAuthCode)
+
+    const hasBrowserCode = Boolean(
+      authorization.code &&
+        authorization.codeVerifier &&
+        authorization.redirectUri
+    )
+
+    if (!authorization.clientId || (!hasNativeCode && !hasBrowserCode)) {
+      setMessage('Google did not return all the sign in information.')
+      return
+    }
+
+  // Selects the API address for the current platform
+  const apiUrl =
+    Platform.OS === 'web'
+      ? process.env.EXPO_PUBLIC_WEB_API_URL
+      : process.env.EXPO_PUBLIC_NATIVE_API_URL
+
+  // Stops when the API address is missing
+  if (!apiUrl) {
+    setMessage('The API address is missing from the app configuration.')
+    return
+  }
+
+  setMessage(
+    mode === 'signUp'
+      ? 'Creating your account with Google...'
+      : 'Signing in with Google...'
+  )
+
+  try {
+    // Sends the Google authorization code to the API
+    const response = await fetch(
+      `${apiUrl.replace(/\/$/, '')}/auth/google`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, application/problem+json',
+        },
+        body: JSON.stringify(authorization),
+      }
+    )
+
+    // Shows the error returned by the API
+    if (!response.ok) {
+      const problem = (await response.json().catch(() => null)) as
+        | ProblemResponse
+        | null
+
+      setMessage(
+        problem?.detail ??
+          problem?.title ??
+          `Google sign in failed with status ${response.status}.`
+      )
+      return
+    }
+
+    // Reads the successful API response
+    const result = (await response.json()) as SignInApiResponse
+
+    // Saves the application token and user information
+    await signIn(result.accessToken, result.user)
+
+    setMessage(`Welcome, ${result.user.displayName}.`)
+
+    // Opens the task screen after sign in succeeds
+    router.replace('/home')
+  } catch {
+    // Shows an error when the API cannot be reached
+    setMessage(
+      'Could not reach the API. Check your hosted API configuration.'
+    )
+  }
+}
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -163,19 +251,9 @@ export default function SignInScreen() {
           onAuthorization={handleGitHubAuthorization}
         />
 
-        <Pressable
-          accessibilityRole="button"
-          disabled
-          style={[styles.googleButton, styles.disabledButton]}
-        >
-          <Text style={styles.googleButtonText}>
-            Continue with Google
-          </Text>
-        </Pressable>
-
-        <Text style={styles.comingSoon}>
-          Google sign in will be added later.
-        </Text>
+        <GoogleSignInButton
+          onAuthorization={handleGoogleAuthorization}
+        />
 
         {message ? <Text style={styles.message}>{message}</Text> : null}
       </View>
@@ -229,27 +307,6 @@ const styles = StyleSheet.create({
   },
   activeModeButtonText: {
     color: '#ffffff',
-  },
-  googleButton: {
-    alignItems: 'center',
-    borderRadius: 10,
-    backgroundColor: '#ffffff',
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
-    paddingVertical: 14,
-  },
-  googleButtonText: {
-    color: '#334155',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  disabledButton: {
-    opacity: 0.5,
-  },
-  comingSoon: {
-    color: '#64748b',
-    fontSize: 13,
-    textAlign: 'center',
   },
   message: {
     color: '#334155',

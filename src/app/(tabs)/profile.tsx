@@ -184,6 +184,12 @@ export default function ProfileScreen() {
     }
   }
 
+  // Clears the current session and returns to the sign in screen
+  async function performSignOut() {
+    await signOut()
+    router.replace('/log-in')
+  }
+
   // Sends the account deletion request to DELETE /users/me
   async function performDeleteAccount() {
     if (!accessToken) {
@@ -448,6 +454,28 @@ export default function ProfileScreen() {
             <Text style={styles.value}>{profile.accountType}</Text>
           </View>
         </View>
+
+                {/* Displays the account sign out action */}
+                <View style={styles.informationCard}>
+                  <Text style={styles.sectionTitle}>
+                    Account actions
+                  </Text>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      void performSignOut()
+                    }}
+                    style={({ pressed }) => [
+                      styles.primaryButton,
+                      pressed && styles.pressedButton
+                    ]}
+                  >
+                    <Text style={styles.primaryButtonText}>
+                      Sign out
+                    </Text>
+                  </Pressable>
+                </View>
 
         {/* Displays the destructive account action */}
         <View style={styles.dangerCard}>
