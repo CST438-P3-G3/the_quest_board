@@ -22,7 +22,7 @@ class OrganizationTaskRepository(private val jdbc: JdbcTemplate) {
     /** Lists tasks across all organizations joined by [userId]. */
     fun findForUser(userId: UUID): List<OrganizationTaskResponse> =
         jdbc.query(
-            taskSelect + """
+            taskSelect + "\n" + """
                 JOIN organization_membership m ON m.organization_id = o.id
                 WHERE m.user_id = ? ORDER BY t.created_at DESC
             """.trimIndent(),
