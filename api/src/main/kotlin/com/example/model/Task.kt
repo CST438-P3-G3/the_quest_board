@@ -19,7 +19,7 @@ data class Task(
     val createdByUserId: UUID,
 
     @Column(name = "assignee_user_id")
-    val assigneeUserId: UUID,
+    val assigneeUserId: UUID?,
 
     @Column(name = "name")
     val name: String,

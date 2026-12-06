@@ -1,617 +1,278 @@
 openapi: 3.1.0
-
 info:
   title: The Quest Board API
   version: 1.0.0
-  description: API contract for authentication, account management, and organizations.
+  description: API contract for authentication, accounts, households, tasks, and leaderboards.
 
 paths:
-  /organizations:
+  /health:
     get:
-      operationId: listOrganizations
-      summary: List organizations for the authenticated user
-      description: Returns an empty array when the authenticated user has no organizations.
-      tags:
-        - Organizations
-      security:
-        - bearerAuth: []
+      operationId: healthCheck
       responses:
-        '200':
-          description: Organizations the authenticated user belongs to, newest first.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Organization'
-        '401':
-          description: Authentication is required or the bearer token is invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: An unexpected server error occurred.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-    post:
-      operationId: createOrganization
-      summary: Create an organization
-      description: Creates an organization and assigns the authenticated user the OWNER role.
-      tags:
-        - Organizations
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOrganizationRequest'
-      responses:
-        '201':
-          description: The organization was created.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Organization'
-        '400':
-          description: The request body is invalid or the name or description exceeds its limits.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Authentication is required or the bearer token is invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: An unexpected server error occurred.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-  /households:
-    get:
-      operationId: listHouseholds
-      summary: List organizations for the authenticated user
-      description: Returns an empty array when the authenticated user has no organizations.
-      tags:
-        - Organizations
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Organizations the authenticated user belongs to, newest first.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Organization'
-        '401':
-          description: Authentication is required or the bearer token is invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: An unexpected server error occurred.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-    post:
-      operationId: createHousehold
-      summary: Create an organization
-      description: Creates an organization and assigns the authenticated user the OWNER role.
-      tags:
-        - Organizations
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOrganizationRequest'
-      responses:
-        '201':
-          description: The organization was created.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Organization'
-        '400':
-          description: The request body is invalid or the name or description exceeds its limits.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Authentication is required or the bearer token is invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: An unexpected server error occurred.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
+        '200': { description: API is healthy }
   /auth/github:
     post:
       operationId: signInWithGitHub
-      summary: Sign in with GitHub
-      tags:
-        - Authentication
-
+      tags: [Authentication]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/GitHubSignInRequest'
-
+            schema: { $ref: '#/components/schemas/OAuthSignInRequest' }
       responses:
-        '200':
-          description: GitHub sign-in succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SignInResponse'
-
-        '400':
-          description: The request is invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-        '401':
-          description: GitHub rejected the sign-in request.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-        '409':
-          description: The email is already registered with another provider.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
+        '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/SignInResponse' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /auth/google:
+    post:
+      operationId: signInWithGoogle
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoogleSignInRequest' }
+      responses:
+        '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/SignInResponse' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /user/me:
     get:
       operationId: getCurrentUser
-      summary: View the current user's profile
-      tags:
-        - Account
-      security:
-        - bearerAuth: []
-
+      security: [{ bearerAuth: [] }]
       responses:
-        '200':
-          description: The current user's profile.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserAccountResponse'
-
-        '401':
-          description: Authentication is required.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-        '404':
-          description: The account could not be found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
+        '200': { description: Current account, content: { application/json: { schema: { $ref: '#/components/schemas/UserAccount' } } } }
+        '401': { $ref: '#/components/responses/Problem' }
     patch:
       operationId: updateCurrentUser
-      summary: Update the current user's profile
-      tags:
-        - Account
-      security:
-        - bearerAuth: []
-
+      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateUserAccountRequest'
-
+            schema: { type: object, required: [displayName], properties: { displayName: { type: string, minLength: 1, maxLength: 120 } } }
       responses:
-        '200':
-          description: The profile was updated.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserAccountResponse'
-
-        '400':
-          description: The display name is missing or invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-        '401':
-          description: Authentication is required.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-        '404':
-          description: The account could not be found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
+        '200': { description: Updated account, content: { application/json: { schema: { $ref: '#/components/schemas/UserAccount' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
   /users/me:
     delete:
       operationId: deleteCurrentUser
-      summary: Delete the current user's account
-      tags:
-        - Account
-      security:
-        - bearerAuth: []
-
+      security: [{ bearerAuth: [] }]
       responses:
-        '204':
-          description: The account was deleted successfully.
-
-        '401':
-          description: Authentication is required.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-        '404':
-          description: The account could not be found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-    /leaderboard/{householdId}:
-      get:
-        summary: Display the leaderboard for a given household id.
-        description: >-
-          Display the leaderboard for a given household id by getting all task ids for a 
-          given household id, award the points to appropriate users and sort.
-      tags:
-        - User info
-      parameters:
-        - name: household_id
-          in: path
-          required: true
-          description: The ID of the household for which the leaderboard is being requested.
-          schema:
-            type: string
-            format: uuid
+        '204': { description: Account deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+  /households:
+    get:
+      operationId: listHouseholds
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
       responses:
-        '200':
-          description: Successfully obtained the leaderboard for the given household id.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Leaderboard'
-        '400':
-          description: Bad request, not a validly formatted household ID.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description:
-            Unauthorized, user must be signed in
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Must be a member of the household or an admin to view the household leaderboard.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Household ID not found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: The API could not complete sign in because of an unexpected error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
+        '200': { description: Households for the signed-in user, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Household' } } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createHousehold
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 120 }, description: { type: string, maxLength: 1000 } } }
+      responses:
+        '201': { description: Household created, content: { application/json: { schema: { $ref: '#/components/schemas/Household' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
   /households/my-households:
     get:
-      summary: Lists shared groups through the household route.
-      description: Returns the same group records as the organization API for the authenticated user.
-      tags:
-        - Households
-      security:
-        - bearerAuth: []
+      operationId: listMyHouseholds
+      summary: Compatibility route for listing the signed-in user's households
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
       responses:
-        '200':
-          description: Groups the authenticated user belongs to.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Organization'
-        '401':
-          description: Authentication is required or the bearer token is invalid.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+        '200': { description: Households for the signed-in user, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Household' } } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /households/{householdId}:
+    parameters:
+      - { name: householdId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      operationId: updateHousehold
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 120 }, description: { type: string, maxLength: 1000 } } }
+      responses:
+        '200': { description: Updated household, content: { application/json: { schema: { $ref: '#/components/schemas/Household' } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteHousehold
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Household deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /households/{householdId}/membership/me:
+    delete:
+      operationId: leaveHousehold
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: householdId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Left household }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /households/tasks:
+    get:
+      operationId: listMyTasks
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Tasks in the user's households, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/HouseholdTask' } } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /households/tasks/{taskId}/completion:
+    put:
+      operationId: setTaskCompletion
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [completed], properties: { completed: { type: boolean } } }
+      responses:
+        '204': { description: Completion updated }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /households/{householdId}/tasks:
+    parameters:
+      - { name: householdId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: listHouseholdTasks
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Household tasks, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/HouseholdTask' } } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createHouseholdTask
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [title], properties: { title: { type: string, minLength: 1, maxLength: 200 } } }
+      responses:
+        '200': { description: Task created, content: { application/json: { schema: { $ref: '#/components/schemas/HouseholdTask' } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /households/{householdId}/tasks/{taskId}:
+    delete:
+      operationId: deleteHouseholdTask
+      tags: [Tasks]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: householdId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Task deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /leaderboard/{householdId}:
+    get:
+      operationId: getHouseholdLeaderboard
+      tags: [Households]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: householdId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Household leaderboard }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    Problem:
+      description: RFC 9457 Problem Details response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
   schemas:
-    CreateOrganizationRequest:
+    OAuthSignInRequest:
       type: object
-      additionalProperties: false
-      required:
-        - name
+      required: [code, codeVerifier, redirectUri]
       properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 120
-          description: Organization name. Leading and trailing whitespace is trimmed before validation.
-        description:
-          type: string
-          maxLength: 1000
-          default: ''
-
-    Organization:
+        code: { type: string, minLength: 1 }
+        codeVerifier: { type: string, minLength: 1 }
+        redirectUri: { type: string, format: uri }
+    GoogleSignInRequest:
       type: object
-      additionalProperties: false
-      required:
-        - id
-        - name
-        - description
-        - role
-        - createdAt
+      required: [clientId]
       properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-          minLength: 1
-          maxLength: 120
-        description:
-          type: string
-          maxLength: 1000
-        role:
-          type: string
-          enum: [OWNER, ADMIN, MEMBER]
-          description: The authenticated user's membership role in this organization.
-        createdAt:
-          type: string
-          format: date-time
-
-    GitHubSignInRequest:
-      type: object
-      additionalProperties: false
-      required:
-        - code
-        - codeVerifier
-        - redirectUri
-      properties:
-        code:
-          type: string
-          minLength: 1
-          description: One-time authorization code returned by GitHub.
-
-        codeVerifier:
-          type: string
-          minLength: 1
-          description: PKCE verifier paired with the authorization request.
-
-        redirectUri:
-          type: string
-          format: uri
-          description: Redirect URI used during GitHub sign-in.
-
+        code: { type: string }
+        codeVerifier: { type: string }
+        redirectUri: { type: string, format: uri }
+        clientId: { type: string }
+        serverAuthCode: { type: string }
     SignInResponse:
       type: object
-      additionalProperties: false
-      required:
-        - accessToken
-        - tokenType
-        - expiresIn
-        - user
       properties:
-        accessToken:
-          type: string
-          description: Short-lived JWT issued by The Quest Board API.
-
-        tokenType:
-          type: string
-          const: Bearer
-
-        expiresIn:
-          type: integer
-          minimum: 1
-          description: Token lifetime in seconds.
-
-        user:
-          $ref: '#/components/schemas/UserSummary'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-
-    UserSummary:
+        accessToken: { type: string }
+        tokenType: { type: string, const: Bearer }
+        expiresIn: { type: integer }
+        user: { type: object }
+      required: [accessToken, tokenType, expiresIn, user]
+    UserAccount:
       type: object
-      additionalProperties: false
-      required:
-        - id
-        - displayName
       properties:
-        id:
-          type: string
-          format: uuid
-
-        displayName:
-          type: string
-          minLength: 1
-          maxLength: 120
-
-        email:
-          type: string
-          format: email
-          nullable: true
-
-    UserAccountResponse:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        email: { type: string, format: email }
+        accountType: { type: string }
+      required: [id, displayName, email, accountType]
+    Household:
       type: object
-      additionalProperties: false
-      required:
-        - id
-        - displayName
-        - email
-        - accountType
       properties:
-        id:
-          type: string
-          format: uuid
-
-        displayName:
-          type: string
-          minLength: 1
-          maxLength: 120
-
-        email:
-          type: string
-          format: email
-
-        accountType:
-          type: string
-          example: Family member
-
-    UpdateUserAccountRequest:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        role: { type: string, enum: [OWNER, ADMIN, MEMBER] }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, description, role, createdAt]
+    HouseholdTask:
       type: object
-      additionalProperties: false
-      required:
-        - displayName
       properties:
-        displayName:
-          type: string
-          minLength: 1
-          maxLength: 120
-
-    Leaderboard:
-      type: object
-      additionalProperties: false
-      required:
-        - household_id
-        - leaderboard
-      properties:
-        household_id:
-          type: string
-          format: uuid
-          description: The uuid of the household the leaderboard is being retrieved for.
-        leaderboard:
-          type: array
-          description: Household members sorted by their accumulated points, descending
-          items:
-            type: object
-            additionalProperties: false
-            required:
-              - user_id
-              - username
-              - points
-            properties:
-              user_id:
-                type: string
-                format: uuid
-                description: The uuid of the household member.
-              username:
-                type: string
-                description: The username of the household member.
-              points:
-                type: integer
-                description: The total points the household member has gathered from completed tasks
-                minimum: 0
-
-      Household:
-        type: object
-        properties:
-          id:
-            type: string
-            format: uuid
-            description: Primary key UUID of the household
-          name:
-            type: string
-            description: Name of the household
-          creatorId:
-            type: string
-            format: uuid
-            description: ID of the user who created the household
-        required:
-          - id
-          - name
-          - creatorId
-
-
-
-
-
+        id: { type: string, format: uuid }
+        householdId: { type: string, format: uuid }
+        householdName: { type: string }
+        title: { type: string }
+        createdAt: { type: string, format: date-time }
+        completed: { type: boolean }
+      required: [id, householdId, householdName, title, createdAt, completed]
     Problem:
       type: object
-      description: RFC 9457 Problem Details response.
-      required:
-        - type
-        - title
-        - status
       properties:
-        type:
-          type: string
-          format: uri-reference
-
-        title:
-          type: string
-
-        status:
-          type: integer
-
-        detail:
-          type: string
-
-        instance:
-          type: string
-          format: uri-reference
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+      required: [type, title, status]

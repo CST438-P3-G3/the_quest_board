@@ -29,10 +29,10 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
-      {/* Organizations tab */}
-      <NativeTabs.Trigger name="orgs">
+      {/* Households tab */}
+      <NativeTabs.Trigger name="households">
         <NativeTabs.Trigger.Label>
-          Orgs
+          Households
         </NativeTabs.Trigger.Label>
 
         <NativeTabs.Trigger.Icon

@@ -1,8 +1,8 @@
 package com.example
 
 import com.example.controller.HouseholdController
-import com.example.organization.dto.OrganizationResponse
-import com.example.organization.service.OrganizationService
+import com.example.household.dto.HouseholdResponse
+import com.example.household.service.HouseholdService
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 import org.mockito.Mockito.`when`
@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Instant
 import java.util.UUID
 
-/** Tests the household list alias against the shared organization group service. */
+/** Tests the household list alias against the shared household group service. */
 @WebMvcTest(HouseholdController::class)
 @AutoConfigureMockMvc
 @Import(LeaderboardServiceTest.TestSecurityConfig::class)
@@ -29,7 +29,7 @@ class HouseholdControllerTest {
     private lateinit var mockMvc: MockMvc
 
     @MockitoBean
-    private lateinit var organizationService: OrganizationService
+    private lateinit var householdService: HouseholdService
 
     @Test
     fun householdListRequiresAuthentication() {
@@ -38,11 +38,11 @@ class HouseholdControllerTest {
     }
 
     @Test
-    fun householdListReturnsGroupsFromOrganizationService() {
+    fun householdListReturnsGroupsFromHouseholdService() {
         val userId = UUID.randomUUID()
-        Mockito.`when`(organizationService.listForUser(userId)).thenReturn(
+        Mockito.`when`(householdService.listForUser(userId)).thenReturn(
             listOf(
-                OrganizationResponse(
+                HouseholdResponse(
                     id = UUID.randomUUID(),
                     name = "Quest Group",
                     description = "A group",

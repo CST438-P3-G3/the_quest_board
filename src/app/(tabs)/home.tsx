@@ -2,11 +2,11 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
-import { getMyTasks, getOrganizations, setTaskCompletion, type Organization, type OrganizationTask } from '@/api';
+import { getMyTasks, getHouseholds, setTaskCompletion, type Household, type HouseholdTask } from '@/api';
 
 export default function TasksScreen() {
-  const [tasks, setTasks] = useState<OrganizationTask[]>([]);
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [tasks, setTasks] = useState<HouseholdTask[]>([]);
+  const [households, setHouseholds] = useState<Household[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
@@ -15,8 +15,8 @@ export default function TasksScreen() {
     setLoading(true);
     setError('');
     try {
-      const [orgList, taskList] = await Promise.all([getOrganizations(), getMyTasks()]);
-      setOrganizations(orgList); setTasks(taskList);
+      const [householdList, taskList] = await Promise.all([getHouseholds(), getMyTasks()]);
+      setHouseholds(householdList); setTasks(taskList);
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not load tasks.'); }
     finally { setLoading(false); }
@@ -24,13 +24,13 @@ export default function TasksScreen() {
 
   useFocusEffect(useCallback(() => { void loadTasks(); }, [loadTasks]));
 
-  const groupedTasks = organizations.map((org) => ({
-    id: org.id,
-    name: org.name,
-    tasks: tasks.filter((task) => task.organizationId === org.id),
+  const groupedTasks = households.map((household) => ({
+    id: household.id,
+    name: household.name,
+    tasks: tasks.filter((task) => task.householdId === household.id),
   }));
 
-  async function toggleTask(task: OrganizationTask) {
+  async function toggleTask(task: HouseholdTask) {
     const completed = !task.completed;
     setTasks((current) => current.map((item) => item.id === task.id ? { ...item, completed } : item));
     setPendingTaskId(task.id); setError('');
@@ -47,12 +47,12 @@ export default function TasksScreen() {
         <Text style={styles.title}>Home</Text>
         {loading && tasks.length === 0 ? <ActivityIndicator color="#2563eb" /> : null}
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-        {!loading && !error && organizations.length === 0 ? <View style={styles.emptyCard}>
+        {!loading && !error && households.length === 0 ? <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>No tasks yet</Text>
-          <Text style={styles.emptyText}>Join or create an organization to see its tasks here.</Text>
+          <Text style={styles.emptyText}>Join or create a household to see its tasks here.</Text>
         </View> : null}
-        <View style={styles.organizationList}>{groupedTasks.map((group) => <View key={group.id} style={styles.organizationCard}>
-          <View style={styles.organizationHeader}><Text style={styles.organizationTitle}>{group.name}</Text></View>
+        <View style={styles.householdList}>{groupedTasks.map((group) => <View key={group.id} style={styles.householdCard}>
+          <View style={styles.householdHeader}><Text style={styles.householdTitle}>{group.name}</Text></View>
           <View style={styles.taskList}>{group.tasks.map((task, index) => <View key={task.id}>
             <View style={[styles.taskRow, index < group.tasks.length - 1 && styles.taskDivider]}>
               <Pressable accessibilityRole="checkbox" accessibilityLabel={`${task.completed ? 'Mark' : 'Complete'} ${task.title}`} accessibilityState={{ checked: task.completed, disabled: pendingTaskId === task.id }} disabled={pendingTaskId === task.id} onPress={() => void toggleTask(task)} style={styles.checkTarget}>
@@ -78,10 +78,10 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: '700',
   },
-  organizationList: { gap: 12 },
-  organizationCard: { gap: 8, borderRadius: 14, backgroundColor: '#fff', padding: 18, borderWidth: 1, borderColor: '#e2e8f0' },
-  organizationHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 8 },
-  organizationTitle: { flex: 1, color: '#0f172a', fontSize: 18, fontWeight: '700' },
+  householdList: { gap: 12 },
+  householdCard: { gap: 8, borderRadius: 14, backgroundColor: '#fff', padding: 18, borderWidth: 1, borderColor: '#e2e8f0' },
+  householdHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 8 },
+  householdTitle: { flex: 1, color: '#0f172a', fontSize: 18, fontWeight: '700' },
   taskList: { gap: 0 },
   taskRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42 },
   taskDivider: { borderBottomWidth: 1, borderBottomColor: '#f1f5f9' },
