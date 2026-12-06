@@ -1,6 +1,6 @@
 package com.example.household
 
-import com.example.HouseholdController
+import com.example.HouseholdApiController
 import com.example.household.dto.CreateHouseholdRequest
 import com.example.household.dto.HouseholdResponse
 import com.example.household.service.HouseholdService
@@ -35,7 +35,7 @@ import java.time.Instant
 import java.util.UUID
 
 /** HTTP contract tests for authenticated household listing and creation. */
-@WebMvcTest(HouseholdController::class)
+@WebMvcTest(HouseholdApiController::class)
 @AutoConfigureMockMvc
 @Import(HouseholdProblemHandler::class, HouseholdControllerTest.TestSecurityConfig::class)
 class HouseholdControllerTest {

@@ -22,10 +22,10 @@ class HouseholdService(private val householdRepository: HouseholdJdbcRepository)
     /** Validates and creates a household owned by [userId]. */
     @Transactional
     fun createForUser(userId: UUID, request: CreateHouseholdRequest): HouseholdResponse {
+        val (name, description) = validate(request.name, request.description)
         if (householdRepository.isMemberOfAnyHousehold(userId)) {
             throw ResponseStatusException(HttpStatus.CONFLICT, "You already belong to a household.")
         }
-        val (name, description) = validate(request.name, request.description)
         return householdRepository.create(userId, name, description).toResponse()
     }
 

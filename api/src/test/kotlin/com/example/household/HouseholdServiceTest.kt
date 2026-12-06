@@ -2,7 +2,7 @@ package com.example.household
 
 import com.example.household.dto.CreateHouseholdRequest
 import com.example.household.dto.HouseholdResponse
-import com.example.model.Household
+import com.example.model.HouseholdRecord
 import com.example.household.repository.HouseholdJdbcRepository
 import com.example.household.service.HouseholdService
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -62,7 +62,7 @@ class HouseholdServiceTest {
     @Test
     fun `creation trims values and returns the owner household`() {
         val userId = UUID.randomUUID()
-        val persisted = Household(
+        val persisted = HouseholdRecord(
             id = UUID.randomUUID(),
             name = "Quest Group",
             description = "A group",
