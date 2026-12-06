@@ -38,7 +38,7 @@ export default function LeaderboardScreen() {
   }>();
 
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Fetch leaderboard for the selected household
@@ -81,16 +81,14 @@ export default function LeaderboardScreen() {
     };
 
     // Fetch only when household ID and authentication token are available
-    if (householdId && accessToken) {
+    // Fetch only after authentication finishes and required values exist
+    if (!authLoading && householdId && accessToken) {
       fetchLeaderboard();
-    } else {
-      setLoading(false);
     }
 
-  }, [householdId, accessToken]);
-
+  }, [householdId, accessToken, authLoading]);
   // Loading state
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <SafeAreaView style={styles.screen}>
         <ActivityIndicator size="large" color="#2563eb" />
@@ -128,12 +126,12 @@ export default function LeaderboardScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-    <Pressable
-      onPress={() => router.back()}
-      style={styles.backButton}
-    >
-      <Text style={styles.backButtonText}>← Back</Text>
-    </Pressable>
+      <Pressable
+        onPress={() => router.back()}
+        style={styles.backButton}
+      >
+        <Text style={styles.backButtonText}>← Back</Text>
+      </Pressable>
       <FlatList
         data={remainingMembers}
         keyExtractor={(item) => item.userId}
