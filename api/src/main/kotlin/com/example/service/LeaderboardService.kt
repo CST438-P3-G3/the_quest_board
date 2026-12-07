@@ -9,9 +9,9 @@ import com.example.auth.repository.AppUserRepository
 import org.springframework.http.HttpStatus
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.security.access.AccessDeniedException
-import org.springframework.stereotype.Service
 import java.util.UUID
 import org.springframework.security.core.userdetails.UsernameNotFoundException
+import org.springframework.stereotype.Service
 
 @Service
 class LeaderboardService(
