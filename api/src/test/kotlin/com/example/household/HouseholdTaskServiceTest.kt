@@ -61,9 +61,10 @@ class HouseholdTaskServiceTest {
     @Test
     fun `non members cannot list household tasks`() {
         val householdId = UUID.randomUUID()
-        `when`(repository.membershipRole(householdId, UUID.randomUUID())).thenReturn(null)
+        val userId = UUID.randomUUID()
+        `when`(repository.membershipRole(householdId, userId)).thenReturn(null)
         val exception = assertThrows(ResponseStatusException::class.java) {
-            service.listForHousehold(householdId, UUID.randomUUID())
+            service.listForHousehold(householdId, userId)
         }
         assertEquals(HttpStatus.NOT_FOUND, exception.statusCode)
     }
