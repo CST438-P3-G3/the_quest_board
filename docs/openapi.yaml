@@ -85,6 +85,7 @@ paths:
         '201': { description: Household created, content: { application/json: { schema: { $ref: '#/components/schemas/Household' } } } }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /households/my-households:
     get:
       operationId: listMyHouseholds
@@ -178,8 +179,10 @@ paths:
             schema: { type: object, required: [title], properties: { title: { type: string, minLength: 1, maxLength: 200 } } }
       responses:
         '200': { description: Task created, content: { application/json: { schema: { $ref: '#/components/schemas/HouseholdTask' } } } }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /households/{householdId}/tasks/{taskId}:
     delete:
       operationId: deleteHouseholdTask
