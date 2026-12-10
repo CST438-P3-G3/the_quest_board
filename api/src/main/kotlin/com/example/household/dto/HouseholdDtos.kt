@@ -32,3 +32,17 @@ data class HouseholdResponse(
     /** Household creation timestamp. */
     val createdAt: Instant
 )
+
+/** Household details shown in the joinable-household list. */
+data class AvailableHouseholdResponse(
+    /** Unique household identifier. */
+    val id: UUID,
+    /** Display name of the household. */
+    val name: String,
+    /** Description shown to prospective members. */
+    val description: String,
+    /** Number of current household members. */
+    val memberCount: Int,
+    /** Time when the household was created. */
+    val createdAt: Instant
+)

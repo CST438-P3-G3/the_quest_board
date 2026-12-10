@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.household.dto.AvailableHouseholdResponse
 import com.example.household.dto.CreateHouseholdRequest
 import com.example.household.dto.HouseholdResponse
 import com.example.household.dto.UpdateHouseholdRequest
@@ -28,6 +29,19 @@ class HouseholdApiController(private val householdService: HouseholdService) {
     @GetMapping
     fun list(@AuthenticationPrincipal jwt: Jwt): List<HouseholdResponse> =
         householdService.listForUser(jwt.userId())
+
+    /** Lists existing households available to join. */
+    @GetMapping("/available")
+    fun listAvailable(@AuthenticationPrincipal jwt: Jwt): List<AvailableHouseholdResponse> =
+        householdService.listAvailableToJoin(jwt.userId())
+
+    /** Joins an existing household as a member. */
+    @PostMapping("/{householdId}/membership/me")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun join(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable householdId: UUID
+    ): HouseholdResponse = householdService.joinForUser(jwt.userId(), householdId)
 
     /** Creates a group and assigns its creator the owner role. */
     @PostMapping

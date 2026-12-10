@@ -1,10 +1,11 @@
 package com.example.household.service
 
-import com.example.model.HouseholdRecord
+import com.example.household.dto.AvailableHouseholdResponse
 import com.example.household.dto.CreateHouseholdRequest
 import com.example.household.dto.HouseholdResponse
 import com.example.household.dto.UpdateHouseholdRequest
 import com.example.household.repository.HouseholdJdbcRepository
+import com.example.model.HouseholdRecord
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -19,10 +20,33 @@ class HouseholdService(private val householdRepository: HouseholdJdbcRepository)
     fun listForUser(userId: UUID): List<HouseholdResponse> =
         householdRepository.findAllForUser(userId).map { it.toResponse() }
 
+    /** Lists existing households when [userId] does not already belong to one. */
+    fun listAvailableToJoin(userId: UUID): List<AvailableHouseholdResponse> =
+        if (householdRepository.isMemberOfAnyHousehold(userId)) emptyList()
+        else householdRepository.findAllAvailable()
+
+    /** Joins an existing household when the account is not already a member elsewhere. */
+    @Transactional
+    fun joinForUser(userId: UUID, householdId: UUID): HouseholdResponse {
+        householdRepository.lockUser(userId)
+        if (householdRepository.isMemberOfAnyHousehold(userId)) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "You already belong to a household.")
+        }
+        if (!householdRepository.existsById(householdId)) {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "Household not found.")
+        }
+        if (!householdRepository.addMembership(householdId, userId)) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "You already belong to a household.")
+        }
+        return householdRepository.findAllForUser(userId).firstOrNull { it.id == householdId }?.toResponse()
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Household not found.")
+    }
+
     /** Validates and creates a household owned by [userId]. */
     @Transactional
     fun createForUser(userId: UUID, request: CreateHouseholdRequest): HouseholdResponse {
         val (name, description) = validate(request.name, request.description)
+        householdRepository.lockUser(userId)
         if (householdRepository.isMemberOfAnyHousehold(userId)) {
             throw ResponseStatusException(HttpStatus.CONFLICT, "You already belong to a household.")
         }

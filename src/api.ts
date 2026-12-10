@@ -15,6 +15,15 @@ export type Household = {
   createdAt: string;
 };
 
+/** Existing household a user without membership can join. */
+export type AvailableHousehold = {
+  id: string;
+  name: string;
+  description: string;
+  memberCount: number;
+  createdAt: string;
+};
+
 function apiBaseUrl() {
   const value = Platform.OS === 'web'
     ? process.env.EXPO_PUBLIC_WEB_API_URL
@@ -58,6 +67,16 @@ const request = createApiRequester({
 
 /** Gets the households associated with the signed-in user. */
 export function getHouseholds() { return request<Household[]>('/households'); }
+
+/** Gets the existing households available to join. */
+export function getAvailableHouseholds() {
+  return request<AvailableHousehold[]>('/households/available');
+}
+
+/** Joins an existing household as a member. */
+export function joinHousehold(id: string) {
+  return request<Household>('/households/' + id + '/membership/me', { method: 'POST' });
+}
 
 /** Creates a household for the signed-in user. */
 export function createHousehold(values: { name: string; description?: string }) {
