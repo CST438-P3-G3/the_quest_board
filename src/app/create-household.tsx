@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { createOrganization } from '@/api';
+import { createHousehold } from '@/api';
 
-export default function CreateOrgScreen() {
+export default function CreateHouseholdScreen() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
@@ -12,30 +12,30 @@ export default function CreateOrgScreen() {
 
   async function submit() {
     const cleanName = name.trim();
-    if (!cleanName) { setError('Enter an organization name.'); return; }
-    if (cleanName.length > 120) { setError('Organization names must be 120 characters or fewer.'); return; }
+    if (!cleanName) { setError('Enter a household name.'); return; }
+    if (cleanName.length > 120) { setError('Household names must be 120 characters or fewer.'); return; }
     setSaving(true); setError('');
     try {
-      await createOrganization({ name: cleanName, description: description.trim() });
-      router.replace('/(tabs)/orgs' as never);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not create the organization.'); }
+      await createHousehold({ name: cleanName, description: description.trim() });
+      router.replace('/(tabs)/households' as never);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not create the household.'); }
     finally { setSaving(false); }
   }
 
   return <SafeAreaView style={styles.screen}>
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" onPress={() => router.back()}><Text style={styles.back}>‹  Back to Orgs</Text></Pressable>
-        <Text style={styles.title}>Create an organization</Text>
-        <Text style={styles.subtitle}>Add the organization details. You’ll be its owner.</Text>
-        <Text style={styles.label}>Organization name *</Text>
-        <TextInput accessibilityLabel="Organization name" autoCapitalize="words" maxLength={120} onChangeText={setName} placeholder="e.g. Quest Club" placeholderTextColor="#94a3b8" style={styles.input} value={name} />
+        <Pressable accessibilityRole="button" onPress={() => router.back()}><Text style={styles.back}>‹  Back to Households</Text></Pressable>
+        <Text style={styles.title}>Create a household</Text>
+        <Text style={styles.subtitle}>Add the household details. You’ll be its owner.</Text>
+        <Text style={styles.label}>Household name *</Text>
+        <TextInput accessibilityLabel="Household name" autoCapitalize="words" maxLength={120} onChangeText={setName} placeholder="e.g. Quest Club" placeholderTextColor="#94a3b8" style={styles.input} value={name} />
         <Text style={styles.label}>Description</Text>
-        <TextInput accessibilityLabel="Description" multiline maxLength={1000} onChangeText={setDescription} placeholder="What is this organization about?" placeholderTextColor="#94a3b8" style={[styles.input, styles.multiline]} value={description} />
+        <TextInput accessibilityLabel="Description" multiline maxLength={1000} onChangeText={setDescription} placeholder="What is this household about?" placeholderTextColor="#94a3b8" style={[styles.input, styles.multiline]} value={description} />
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         {error.toLowerCase().includes('sign in again') ? <Pressable accessibilityRole="button" onPress={() => router.replace('/log-in')}><Text style={styles.signIn}>Sign in again</Text></Pressable> : null}
         <Pressable accessibilityRole="button" disabled={saving} onPress={() => void submit()} style={({ pressed }) => [styles.saveButton, (pressed || saving) && styles.dimmed]}>
-          {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveText}>Create organization</Text>}
+          {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveText}>Create household</Text>}
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

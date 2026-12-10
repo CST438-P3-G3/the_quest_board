@@ -112,6 +112,11 @@ Test the health endpoint with PowerShell:
 ```powershell
 Invoke-RestMethod https://quest-board-api-dyln.onrender.com/health
 ```
+alternative for mac:
+
+```terminal
+curl http://localhost:8080/health
+```
 
 The result should contain:
 

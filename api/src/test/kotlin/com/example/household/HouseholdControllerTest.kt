@@ -1,9 +1,9 @@
-package com.example.organization
+package com.example.household
 
-import com.example.OrganizationController
-import com.example.organization.dto.CreateOrganizationRequest
-import com.example.organization.dto.OrganizationResponse
-import com.example.organization.service.OrganizationService
+import com.example.HouseholdApiController
+import com.example.household.dto.CreateHouseholdRequest
+import com.example.household.dto.HouseholdResponse
+import com.example.household.service.HouseholdService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -34,16 +34,16 @@ import org.springframework.web.server.ResponseStatusException
 import java.time.Instant
 import java.util.UUID
 
-/** HTTP contract tests for authenticated organization listing and creation. */
-@WebMvcTest(OrganizationController::class)
+/** HTTP contract tests for authenticated household listing and creation. */
+@WebMvcTest(HouseholdApiController::class)
 @AutoConfigureMockMvc
-@Import(OrganizationProblemHandler::class, OrganizationControllerTest.TestSecurityConfig::class)
-class OrganizationControllerTest {
+@Import(HouseholdProblemHandler::class, HouseholdControllerTest.TestSecurityConfig::class)
+class HouseholdControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
 
     @MockitoBean
-    private lateinit var organizationService: OrganizationService
+    private lateinit var householdService: HouseholdService
 
     @TestConfiguration
     @EnableWebSecurity
@@ -60,40 +60,40 @@ class OrganizationControllerTest {
     }
 
     @Test
-    fun `organization listing requires authentication`() {
-        mockMvc.perform(get("/organizations"))
+    fun `household listing requires authentication`() {
+        mockMvc.perform(get("/households"))
             .andExpect(status().isUnauthorized)
     }
 
     @Test
-    fun `authenticated organization listing returns an empty array when the user has no organizations`() {
+    fun `authenticated household listing returns an empty array when the user has no households`() {
         val userId = UUID.randomUUID()
-        `when`(organizationService.listForUser(userId)).thenReturn(emptyList())
+        `when`(householdService.listForUser(userId)).thenReturn(emptyList())
 
-        mockMvc.perform(get("/organizations").with(jwtAuthentication(userId)))
+        mockMvc.perform(get("/households").with(jwtAuthentication(userId)))
             .andExpect(status().isOk)
             .andExpect(content().json("[]"))
     }
 
     @Test
-    fun `authenticated organization listing returns the user's organizations`() {
+    fun `authenticated household listing returns the user's households`() {
         val userId = UUID.randomUUID()
-        `when`(organizationService.listForUser(userId)).thenReturn(listOf(organization(userId)))
+        `when`(householdService.listForUser(userId)).thenReturn(listOf(household(userId)))
 
-        mockMvc.perform(get("/organizations").with(jwtAuthentication(userId)))
+        mockMvc.perform(get("/households").with(jwtAuthentication(userId)))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].name").value("Quest Group"))
             .andExpect(jsonPath("$[0].role").value("OWNER"))
     }
 
     @Test
-    fun `authenticated organization creation returns 201 and the created organization`() {
+    fun `authenticated household creation returns 201 and the created household`() {
         val userId = UUID.randomUUID()
-        val request = CreateOrganizationRequest("Quest Group", "A group")
-        `when`(organizationService.createForUser(userId, request)).thenReturn(organization(userId))
+        val request = CreateHouseholdRequest("Quest Group", "A group")
+        `when`(householdService.createForUser(userId, request)).thenReturn(household(userId))
 
         mockMvc.perform(
-            post("/organizations")
+            post("/households")
                 .with(jwtAuthentication(userId))
                 .contentType("application/json")
                 .content("""{"name":"Quest Group","description":"A group"}""")
@@ -104,14 +104,14 @@ class OrganizationControllerTest {
     }
 
     @Test
-    fun `invalid organization input returns Problem Details`() {
+    fun `invalid household input returns Problem Details`() {
         val userId = UUID.randomUUID()
-        `when`(organizationService.createForUser(userId, CreateOrganizationRequest("   ", ""))).thenThrow(
-            ResponseStatusException(HttpStatus.BAD_REQUEST, "Organization name is required.")
+        `when`(householdService.createForUser(userId, CreateHouseholdRequest("   ", ""))).thenThrow(
+            ResponseStatusException(HttpStatus.BAD_REQUEST, "Household name is required.")
         )
 
         mockMvc.perform(
-            post("/organizations")
+            post("/households")
                 .with(jwtAuthentication(userId))
                 .contentType("application/json")
                 .content("""{"name":"   ","description":""}""")
@@ -119,15 +119,15 @@ class OrganizationControllerTest {
             .andExpect(status().isBadRequest)
             .andExpect(content().contentType("application/problem+json"))
             .andExpect(jsonPath("$.status").value(400))
-            .andExpect(jsonPath("$.detail").value("Organization name is required."))
+            .andExpect(jsonPath("$.detail").value("Household name is required."))
     }
 
     @Test
-    fun `unexpected organization API failures return sanitized Problem Details`() {
+    fun `unexpected household API failures return sanitized Problem Details`() {
         val userId = UUID.randomUUID()
-        `when`(organizationService.listForUser(userId)).thenThrow(IllegalStateException("database secret"))
+        `when`(householdService.listForUser(userId)).thenThrow(IllegalStateException("database secret"))
 
-        val result = mockMvc.perform(get("/organizations").with(jwtAuthentication(userId)))
+        val result = mockMvc.perform(get("/households").with(jwtAuthentication(userId)))
             .andExpect(status().isInternalServerError)
             .andExpect(content().contentType("application/problem+json"))
             .andExpect(jsonPath("$.status").value(500))
@@ -145,7 +145,7 @@ class OrganizationControllerTest {
         return authentication(JwtAuthenticationToken(jwt, emptyList()))
     }
 
-    private fun organization(@Suppress("UNUSED_PARAMETER") userId: UUID): OrganizationResponse = OrganizationResponse(
+    private fun household(@Suppress("UNUSED_PARAMETER") userId: UUID): HouseholdResponse = HouseholdResponse(
         id = UUID.randomUUID(),
         name = "Quest Group",
         description = "A group",

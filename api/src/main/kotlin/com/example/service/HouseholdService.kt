@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service
 import java.util.UUID
 
 @Service
-class HouseholdService (
+class HouseholdMembershipLookupService (
     private val householdMemberRepository: HouseholdMemberRepository
 ){
     /*
