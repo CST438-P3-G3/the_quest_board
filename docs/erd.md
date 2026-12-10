@@ -1,4 +1,4 @@
-# Entity Relationship Diagram
+docker compose up --build -d api# Entity Relationship Diagram
 
 This diagram shows the account, household, task, and completion data for The Quest Board. The GitHub sign in endpoint returns account details from `APP_USER`.
 

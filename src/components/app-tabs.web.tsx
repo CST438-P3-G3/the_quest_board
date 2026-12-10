@@ -16,11 +16,17 @@ import { ThemedView } from './themed-view';
 export default function AppTabs() {
   return (
     <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+      <TabSlot style={styles.tabSlot} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="home" href="/home" asChild>
             <TabButton>Home</TabButton>
+          </TabTrigger>
+          <TabTrigger name="households" href="/households" asChild>
+            <TabButton>Households</TabButton>
+          </TabTrigger>
+          <TabTrigger name="leaderboard" href="/leaderboard" asChild>
+            <TabButton>Leaderboard</TabButton>
           </TabTrigger>
           {/* Profile tab */}
           <TabTrigger name="profile" href="/profile" asChild>
@@ -47,15 +53,15 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
 }
 
 export function CustomTabList(props: TabListProps) {
-
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
         <ThemedText type="smallBold" style={styles.brandText}>
-            The Quest Board Navigation Bar
+          Quest Board
         </ThemedText>
 
         {props.children}
+
       </ThemedView>
     </View>
   );
@@ -64,11 +70,17 @@ export function CustomTabList(props: TabListProps) {
 const styles = StyleSheet.create({
   tabListContainer: {
     position: 'absolute',
+    top: 0,
+    zIndex: 1,
     width: '100%',
     padding: Spacing.three,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+  },
+  tabSlot: {
+    height: '100%',
+    paddingTop: 64,
   },
   innerContainer: {
     paddingVertical: Spacing.two,
@@ -90,13 +102,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
   },
 });
 
