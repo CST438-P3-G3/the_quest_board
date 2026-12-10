@@ -59,7 +59,7 @@ jobs:
       E2E_DB_URL: jdbc:postgresql://localhost:5432/quest_board_test
       E2E_DB_USERNAME: postgres
       E2E_DB_PASSWORD: postgres
-      JWT_SECRET_BASE64: ${{ secrets.JWT_SECRET_BASE64 }}
+      JWT_SECRET_BASE64: ${{ secrets.JWT_SECRET_BASE64 || 'dGhpcy1pcy1hLXRlc3Qtc2VjcmV0LWtleS1mb3ItZXAyZS10ZXN0aW5nLXB1cnBvc2VzMTIzNA==' }}
 
     steps:
       - name: Check out repository
