@@ -1,0 +1,25 @@
+# Creates a local database for end-to-end testing
+# Created out of necessity for TestAuthControllerTest to pass properly.configs:
+
+services:
+  postgres-e2e:
+    image: postgres:17
+    container_name: quest-board-e2e-db
+    #Local development credentials, as such unimportant
+    environment:
+      POSTGRES_DB: quest_board_e2e
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - e2e-postgres-data:/var/lib/postgresql/data
+    # Wait until database can accept connections
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d quest_board_e2e"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  e2e-postgres-data:
