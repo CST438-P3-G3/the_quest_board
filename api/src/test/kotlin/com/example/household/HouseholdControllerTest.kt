@@ -1,6 +1,7 @@
 package com.example.household
 
 import com.example.HouseholdApiController
+import com.example.household.dto.AvailableHouseholdResponse
 import com.example.household.dto.CreateHouseholdRequest
 import com.example.household.dto.HouseholdResponse
 import com.example.household.service.HouseholdService
@@ -34,7 +35,7 @@ import org.springframework.web.server.ResponseStatusException
 import java.time.Instant
 import java.util.UUID
 
-/** HTTP contract tests for authenticated household listing and creation. */
+/** HTTP contract tests for authenticated household listing, discovery, joining, and creation. */
 @WebMvcTest(HouseholdApiController::class)
 @AutoConfigureMockMvc
 @Import(HouseholdProblemHandler::class, HouseholdControllerTest.TestSecurityConfig::class)
@@ -84,6 +85,72 @@ class HouseholdControllerTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].name").value("Quest Group"))
             .andExpect(jsonPath("$[0].role").value("OWNER"))
+    }
+
+    @Test
+    fun `available household listing requires authentication`() {
+        mockMvc.perform(get("/households/available"))
+            .andExpect(status().isUnauthorized)
+    }
+
+    @Test
+    fun `authenticated available household listing returns join options`() {
+        val userId = UUID.randomUUID()
+        val households = listOf(
+            AvailableHouseholdResponse(
+                id = UUID.randomUUID(),
+                name = "Quest Group",
+                description = "A group",
+                memberCount = 3,
+                createdAt = Instant.parse("2026-01-01T00:00:00Z")
+            )
+        )
+        `when`(householdService.listAvailableToJoin(userId)).thenReturn(households)
+
+        mockMvc.perform(get("/households/available").with(jwtAuthentication(userId)))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].name").value("Quest Group"))
+            .andExpect(jsonPath("$[0].description").value("A group"))
+            .andExpect(jsonPath("$[0].memberCount").value(3))
+    }
+
+    @Test
+    fun `authenticated user can join an existing household`() {
+        val userId = UUID.randomUUID()
+        val household = household(userId).copy(role = "MEMBER")
+        `when`(householdService.joinForUser(userId, household.id)).thenReturn(household)
+
+        mockMvc.perform(
+            post("/households/${household.id}/membership/me")
+                .with(jwtAuthentication(userId))
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.id").value(household.id.toString()))
+            .andExpect(jsonPath("$.role").value("MEMBER"))
+    }
+
+    @Test
+    fun `joining a household requires authentication`() {
+        mockMvc.perform(post("/households/${UUID.randomUUID()}/membership/me"))
+            .andExpect(status().isUnauthorized)
+    }
+
+    @Test
+    fun `joining a household returns Problem Details when the user already belongs to one`() {
+        val userId = UUID.randomUUID()
+        val householdId = UUID.randomUUID()
+        `when`(householdService.joinForUser(userId, householdId)).thenThrow(
+            ResponseStatusException(HttpStatus.CONFLICT, "You already belong to a household.")
+        )
+
+        mockMvc.perform(
+            post("/households/$householdId/membership/me")
+                .with(jwtAuthentication(userId))
+        )
+            .andExpect(status().isConflict)
+            .andExpect(content().contentType("application/problem+json"))
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.detail").value("You already belong to a household."))
     }
 
     @Test
