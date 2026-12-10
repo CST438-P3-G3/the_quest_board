@@ -10,12 +10,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth-context';
-import { API_BASE_URL } from '../../../config/api';
+import { getHouseholds, type Household } from '@/api';
 
-interface Household {
-  id: string;
-  name: string;
-}
 
 export default function HouseholdSelectionScreen() {
   const router = useRouter();
@@ -32,28 +28,10 @@ export default function HouseholdSelectionScreen() {
         setLoading(true);
         setError(null);
 
-        const response = await fetch(
-          `${API_BASE_URL}/households/my-households`,
-          {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error(`Request failed: ${response.status}`);
-        }
-
-        const data: Household[] = await response.json();
-
-        setHouseholds(data);
-
+        setHouseholds(await getHouseholds());
       } catch (err) {
         console.error('Error fetching households:', err);
-        setError('Failed to load your households.');
+        setError(err instanceof Error ? err.message : 'Failed to load your households.');
       } finally {
         setLoading(false);
       }
@@ -89,6 +67,11 @@ export default function HouseholdSelectionScreen() {
     return (
       <SafeAreaView style={styles.screen}>
         <Text style={styles.message}>{error}</Text>
+        {error.toLowerCase().includes('sign in again') ? (
+          <Pressable accessibilityRole="button" onPress={() => router.replace('/log-in')}>
+            <Text style={styles.signIn}>Sign in again</Text>
+          </Pressable>
+        ) : null}
       </SafeAreaView>
     );
   }
@@ -180,6 +163,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 20,
     color: '#64748b',
+  },
+  signIn: {
+    textAlign: 'center',
+    marginTop: 12,
+    color: '#2563eb',
+    fontWeight: '700',
   },
   emptyText: {
     textAlign: 'center',
