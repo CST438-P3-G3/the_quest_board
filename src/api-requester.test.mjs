@@ -16,29 +16,29 @@ function requester({ token = 'test-token', response, clearToken = async () => {}
   return { request, calls };
 }
 
-test('sends organization requests with the stored bearer token', async () => {
+test('sends household requests with the stored bearer token', async () => {
   const { request, calls } = requester();
 
-  await request('/organizations');
+  await request('/households');
 
-  assert.equal(calls[0].url, 'https://api.example.test/organizations');
+  assert.equal(calls[0].url, 'https://api.example.test/households');
   assert.equal(calls[0].init.headers.Authorization, 'Bearer test-token');
   assert.equal(calls[0].init.headers.Accept, 'application/json, application/problem+json');
 });
 
-test('returns an empty organization list unchanged', async () => {
+test('returns an empty household list unchanged', async () => {
   const { request } = requester();
 
-  assert.deepEqual(await request('/organizations'), []);
+  assert.deepEqual(await request('/households'), []);
 });
 
-test('sends organization creation data as authenticated JSON', async () => {
-  const created = { id: 'organization-id', name: 'Quest Group', role: 'OWNER' };
+test('sends household creation data as authenticated JSON', async () => {
+  const created = { id: 'household-id', name: 'Quest Group', role: 'OWNER' };
   const { request, calls } = requester({
     response: new Response(JSON.stringify(created), { status: 201, headers: { 'Content-Type': 'application/json' } }),
   });
 
-  assert.deepEqual(await request('/organizations', {
+  assert.deepEqual(await request('/households', {
     method: 'POST',
     body: JSON.stringify({ name: 'Quest Group', description: '' }),
   }), created);
@@ -50,7 +50,7 @@ test('sends organization creation data as authenticated JSON', async () => {
 test('rejects requests when there is no stored token', async () => {
   const { request, calls } = requester({ token: null });
 
-  await assert.rejects(request('/organizations'), /Please sign in again/);
+  await assert.rejects(request('/households'), /Please sign in again/);
   assert.equal(calls.length, 0);
 });
 
@@ -61,16 +61,16 @@ test('clears an expired token when the API responds 401', async () => {
     clearToken: async () => { cleared = true; },
   });
 
-  await assert.rejects(request('/organizations'), /session expired/i);
+  await assert.rejects(request('/households'), /session expired/i);
   assert.equal(cleared, true);
 });
 
-test('returns Problem Details for invalid organization input', async () => {
+test('returns Problem Details for invalid household input', async () => {
   const { request } = requester({
-    response: new Response(JSON.stringify({ title: 'Bad Request', detail: 'Organization name is required.' }), { status: 400 }),
+    response: new Response(JSON.stringify({ title: 'Bad Request', detail: 'Household name is required.' }), { status: 400 }),
   });
 
-  await assert.rejects(request('/organizations', { method: 'POST', body: '{}' }), /Organization name is required/);
+  await assert.rejects(request('/households', { method: 'POST', body: '{}' }), /Household name is required/);
 });
 
 for (const [status, body, expected] of [
@@ -84,6 +84,6 @@ for (const [status, body, expected] of [
       : new Response('internal server error', { status });
     const { request } = requester({ response });
 
-    await assert.rejects(request('/organizations'), expected);
+    await assert.rejects(request('/households'), expected);
   });
 }

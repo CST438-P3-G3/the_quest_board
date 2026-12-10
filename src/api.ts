@@ -6,8 +6,8 @@ let accessToken: string | null = null;
 let accessTokenLoaded = false;
 const ACCESS_TOKEN_KEY = 'quest_board_access_token';
 
-/** Organization returned by the authenticated organization API. */
-export type Organization = {
+/** Household returned by the authenticated household API. */
+export type Household = {
   id: string;
   name: string;
   description: string;
@@ -56,10 +56,63 @@ const request = createApiRequester({
   getApiBaseUrl: apiBaseUrl,
 });
 
-/** Gets the organizations associated with the signed-in user. */
-export function getOrganizations() { return request<Organization[]>('/organizations'); }
+/** Gets the households associated with the signed-in user. */
+export function getHouseholds() { return request<Household[]>('/households'); }
 
-/** Creates an organization for the signed-in user. */
-export function createOrganization(values: { name: string; description: string }) {
-  return request<Organization>('/organizations', { method: 'POST', body: JSON.stringify(values) });
+/** Creates a household for the signed-in user. */
+export function createHousehold(values: { name: string; description?: string }) {
+  return request<Household>('/households', { method: 'POST', body: JSON.stringify(values) });
+}
+/** Household task shown in the member's task list. */
+export type HouseholdTask = {
+  id: string;
+  householdId: string;
+  householdName: string;
+  title: string;
+  createdAt: string;
+  completed: boolean;
+};
+
+/** Gets tasks from all groups the signed-in user belongs to. */
+export function getMyTasks() { return request<HouseholdTask[]>('/households/tasks'); }
+
+/** Gets the tasks for a group the signed-in user belongs to. */
+export function getHouseholdTasks(id: string) {
+  return request<HouseholdTask[]>('/households/' + id + '/tasks');
+}
+
+/** Creates a task in a group. */
+export function createHouseholdTask(id: string, title: string) {
+  return request<HouseholdTask>('/households/' + id + '/tasks', {
+    method: 'POST', body: JSON.stringify({ title }),
+  });
+}
+
+/** Deletes a task from a group. */
+export function deleteHouseholdTask(groupId: string, taskId: string) {
+  return request<void>('/households/' + groupId + '/tasks/' + taskId, { method: 'DELETE' });
+}
+
+/** Updates a task's completion state for the signed-in user. */
+export function setTaskCompletion(id: string, completed: boolean) {
+  return request<void>('/households/tasks/' + id + '/completion', {
+    method: 'PUT', body: JSON.stringify({ completed }),
+  });
+}
+
+/** Updates a group's name and description. */
+export function updateHousehold(id: string, values: { name: string; description: string }) {
+  return request<Household>('/households/' + id, {
+    method: 'PUT', body: JSON.stringify(values),
+  });
+}
+
+/** Deletes a group owned by the signed-in user. */
+export function deleteHousehold(id: string) {
+  return request<void>('/households/' + id, { method: 'DELETE' });
+}
+
+/** Leaves a group as a member. */
+export function leaveHousehold(id: string) {
+  return request<void>('/households/' + id + '/membership/me', { method: 'DELETE' });
 }

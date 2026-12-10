@@ -1,6 +1,7 @@
-package com.example.organization
+package com.example.household
 
-import com.example.OrganizationController
+import com.example.HouseholdApiController
+import com.example.controller.HouseholdController
 import com.example.auth.dto.ProblemDetails
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -10,11 +11,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.server.ResponseStatusException
 
-/** Converts organization API errors to RFC 9457 Problem Details responses. */
-@RestControllerAdvice(assignableTypes = [OrganizationController::class])
-class OrganizationProblemHandler {
+/** Converts household API errors to RFC 9457 Problem Details responses. */
+@RestControllerAdvice(assignableTypes = [HouseholdApiController::class, HouseholdController::class, HouseholdTaskController::class])
+class HouseholdProblemHandler {
 
-    /** Converts expected HTTP errors raised by the organization service. */
+    /** Converts expected HTTP errors raised by the household service. */
     @ExceptionHandler(ResponseStatusException::class)
     fun handleStatusException(exception: ResponseStatusException): ResponseEntity<ProblemDetails> {
         val statusCode = exception.statusCode.value()
