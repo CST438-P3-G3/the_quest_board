@@ -22,7 +22,7 @@ export default function AppTabs() {
           <TabTrigger name="home" href="/home" asChild>
             <TabButton>Home</TabButton>
           </TabTrigger>
-          <TabTrigger name="leaderboard" href="/leaderboard" asChild>
+          <TabTrigger name="leaderboard/index" href="/leaderboard" asChild>
             <TabButton>Leaderboard</TabButton>
           </TabTrigger>
           {/* Profile tab */}
