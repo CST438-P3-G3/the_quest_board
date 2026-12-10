@@ -3,9 +3,80 @@ openapi: 3.1.0
 info:
   title: The Quest Board API
   version: 1.0.0
-  description: API contract for authentication and account management.
+  description: API contract for authentication, account management, and organizations.
 
 paths:
+  /organizations:
+    get:
+      operationId: listOrganizations
+      summary: List organizations for the authenticated user
+      description: Returns an empty array when the authenticated user has no organizations.
+      tags:
+        - Organizations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Organizations the authenticated user belongs to, newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organization'
+        '401':
+          description: Authentication is required or the bearer token is invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: An unexpected server error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+    post:
+      operationId: createOrganization
+      summary: Create an organization
+      description: Creates an organization and assigns the authenticated user the OWNER role.
+      tags:
+        - Organizations
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrganizationRequest'
+      responses:
+        '201':
+          description: The organization was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '400':
+          description: The request body is invalid or the name or description exceeds its limits.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Authentication is required or the bearer token is invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: An unexpected server error occurred.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
   /auth/github:
     post:
       operationId: signInWithGitHub
@@ -237,6 +308,50 @@ components:
       bearerFormat: JWT
 
   schemas:
+    CreateOrganizationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Organization name. Leading and trailing whitespace is trimmed before validation.
+        description:
+          type: string
+          maxLength: 1000
+          default: ''
+
+    Organization:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - role
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 1000
+        role:
+          type: string
+          enum: [OWNER, ADMIN, MEMBER]
+          description: The authenticated user's membership role in this organization.
+        createdAt:
+          type: string
+          format: date-time
+
     GitHubSignInRequest:
       type: object
       additionalProperties: false
