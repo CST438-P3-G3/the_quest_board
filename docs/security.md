@@ -84,8 +84,10 @@ This document records the security protections currently present in The Quest Bo
 * [`ci.yml`](https://github.com/CST438-P3-G3/the_quest_board/blob/main/.github/workflows/ci.yml)
 * [`package.json`](https://github.com/CST438-P3-G3/the_quest_board/blob/main/package.json)
 * [`build.gradle.kts`](https://github.com/CST438-P3-G3/the_quest_board/blob/main/api/build.gradle.kts)
+* Reviewed and merged Dependabot update: [PR 55](https://github.com/CST438-P3-G3/the_quest_board/pull/55)
 
-**Remaining limitation:** A Dependabot pull request still needs to be reviewed and merged for the project requirement.
+The reviewed update changed `expo-auth-session` from `58.0.17` to `58.0.20`. The pull request
+passed its checks before it was merged.
 
 ## 5. Destructive account actions
 
@@ -119,7 +121,7 @@ This document records the security protections currently present in The Quest Bo
 
 * [x] Gitleaks runs on pull requests.
 * [x] Dependabot is configured for npm and Gradle.
-* [ ] At least one Dependabot pull request has been reviewed and merged.
+* [x] At least one Dependabot pull request has been reviewed and merged.
 * [ ] Ownership tests exist for every owned resource.
 * [ ] Expired and invalid JWT tests exist.
 * [ ] GitHub secret scanning push protection is enabled.
