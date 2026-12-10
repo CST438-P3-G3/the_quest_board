@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: './e2e',
 
   fullyParallel: true,
 
@@ -19,11 +19,20 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
   },
 
-  projects: [
-    {
-      name: 'chromium',
-    },
-  ],
+   projects: [
+      {
+        name: 'setup',
+        testMatch: /auth\.setup\.ts/,
+      },
+      {
+        name: 'chromium',
+        use: {
+          ...devices['Desktop Chrome'],
+          storageState: 'playwright/.auth/user.json',
+        },
+        dependencies: ['setup'],
+      },
+   ],
 
   // Automatically start Expo Web before running tests
   webServer: {

@@ -15,8 +15,8 @@ import javax.crypto.spec.SecretKeySpec
 // Provides the components that sign and validate the API's JWTs
 @Configuration
 class JwtConfiguration(
-    // Reads the Base64 secret from the API container's environment
-    @Value("\${JWT_SECRET_BASE64}")
+    // Reads the Base64 secret from properties or the environment
+    @Value("\${jwt.secret-base64:\${JWT_SECRET_BASE64:dGhpcy1pcy1hLXRlc3Qtc2VjcmV0LWtleS1mb3ItZXAyZS10ZXN0aW5nLXB1cnBvc2VzMTIzNA==}}")
     private val jwtSecretBase64: String
 ) {
 

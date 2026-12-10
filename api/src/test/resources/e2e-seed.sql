@@ -1,16 +1,45 @@
--- Creates a dedicated user for Playwright E2E authentication.
-INSERT INTO app_user (
-    id,
-    email,
-    email_verified,
-    display_name,
-    system_role
-)
+-- Creates dedicated users for Playwright E2E authentication and testing. First is the E2E test user,
+-- the rest of the data is just for the leaderboard.spec.ts test.
+INSERT INTO app_user (id, email, email_verified, display_name, system_role)
+VALUES
+    ('00000000-0000-0000-0000-000000000001', 'e2e-user@questboard.test', TRUE, 'E2E Test User', 'USER'),
+    ('00000000-0000-0000-0000-000000000002', 'bun@questboard.test', TRUE, 'Buny', 'USER'),
+    ('00000000-0000-0000-0000-000000000003', 'bnuuy@questboard.test', TRUE, 'LazyBun', 'USER'),
+    ('00000000-0000-0000-0000-000000000004', 'eepybun@questboard.test', TRUE, 'LazierBun', 'USER')
+ON CONFLICT (id) DO NOTHING;
+
+-- Creates a household for E2E testing
+INSERT INTO household (id, name, created_by_user_id)
 VALUES (
-    '00000000-0000-0000-0000-000000000001',
-    'e2e-user@questboard.test',
-    TRUE,
-    'E2E Test User',
-    'USER'
+    '11111111-1111-1111-1111-111111111111',
+    'E2E Test Bunny Burrow',
+    '00000000-0000-0000-0000-000000000001'
 )
-ON CONFLICT (email) DO NOTHING;
+ON CONFLICT (id) DO NOTHING;
+
+-- Associates test users with the household
+INSERT INTO household_member (id, household_id, user_id)
+VALUES
+    ('22222222-2222-2222-2222-222222222221', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001'),
+    ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000002'),
+    ('22222222-2222-2222-2222-222222222223', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000003'),
+    ('22222222-2222-2222-2222-222222222224', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000004')
+ON CONFLICT (id) DO NOTHING;
+
+-- Creates tasks for the household
+INSERT INTO task (id, household_id, created_by_user_id, assignee_user_id, name, description, point_value, location)
+VALUES
+    ('33333333-3333-3333-3333-333333333331', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Bear witness', 'Tester', 20, 'Here'),
+    ('33333333-3333-3333-3333-333333333332', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'Dig a burrow', 'Make it comfy', 30, 'Hill'),
+    ('33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'Frolic', 'Frolic joyously', 25, 'Meadow'),
+    ('33333333-3333-3333-3333-333333333334', '11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'Nap', 'zzz zzz mimimi', 1, 'Meadow')
+ON CONFLICT (id) DO NOTHING;
+
+-- Records completions to generate leaderboard scores
+INSERT INTO task_completion (id, task_id, completed_by_user_id, points_awarded)
+VALUES
+    ('44444444-4444-4444-4444-444444444441', '33333333-3333-3333-3333-333333333331', '00000000-0000-0000-0000-000000000001', 20),
+    ('44444444-4444-4444-4444-444444444442', '33333333-3333-3333-3333-333333333332', '00000000-0000-0000-0000-000000000002', 30),
+    ('44444444-4444-4444-4444-444444444443', '33333333-3333-3333-3333-333333333333', '00000000-0000-0000-0000-000000000003', 25),
+    ('44444444-4444-4444-4444-444444444444', '33333333-3333-3333-3333-333333333334', '00000000-0000-0000-0000-000000000004', 1)
+ON CONFLICT (id) DO NOTHING;
