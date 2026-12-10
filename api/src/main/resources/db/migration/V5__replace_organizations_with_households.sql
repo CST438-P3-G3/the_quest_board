@@ -17,5 +17,20 @@ CREATE TABLE household_member (
 
 CREATE INDEX idx_household_member_user_id ON household_member(user_id);
 
+INSERT INTO household (id, name, description, created_by_user_id, created_at)
+SELECT id, name, description, created_by, created_at
+FROM organizations
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO household_member (id, household_id, user_id, role)
-SELECT gen_random_uuid(), id, created_by_user_id, 'OWNER' FROM household;
+SELECT gen_random_uuid(), id, created_by_user_id, 'OWNER'
+FROM household
+ON CONFLICT (household_id, user_id) DO NOTHING;
+
+INSERT INTO household_member (id, household_id, user_id, role, joined_at)
+SELECT gen_random_uuid(), organization_id, user_id, role, joined_at
+FROM organization_membership
+ON CONFLICT (household_id, user_id) DO NOTHING;
+
+DROP TABLE organization_membership;
+DROP TABLE organizations;
